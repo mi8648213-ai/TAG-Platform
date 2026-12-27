@@ -94,13 +94,19 @@ if(contentForm)contentForm.addEventListener('submit',async e=>{
  if(kind==='image'){
   const file=f.get('image');if(!(file instanceof File)||!file.size){status.textContent='Choose an image file.';return;}
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){status.textContent='Use JPG, PNG or WebP up to 5 MB.';return;}
-  const path=session.user.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const {error:upErr}=await supabase.storage.from('tag-media').upload(path,file,{contentType:file.type,upsert:false});if(upErr){status.textContent=upErr.message;return;}
-  image_url=supabase.storage.from('tag-media').getPublicUrl(path).data.publicUrl;
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path=session.user.id+'/'+Date.now()+'-'+safeName;
+  status.textContent='Uploading image…';
+  const {error:upErr}=await supabase.storage.from('tag-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+  if(upErr){status.textContent='Image upload failed: '+upErr.message;return;}
+  const publicResult=supabase.storage.from('tag-media').getPublicUrl(path);
+  image_url=publicResult?.data?.publicUrl||null;
+  if(!image_url){status.textContent='Upload completed, but Supabase did not return a public image URL. Check the tag-media bucket is public.';return;}
  }
+ status.textContent='Saving content…';
  const {error}=await supabase.from('tag_content').insert({title,kind,body,language,image_url,created_by:session.user.id,published:true});
- if(error){status.textContent=error.message;return;}
- contentForm.reset();status.textContent='Published successfully.';loadAdminContent();showMessage('Content published.','success');
+ if(error){status.textContent='File uploaded but content record was not saved: '+error.message;return;}
+ contentForm.reset();status.textContent='Published successfully. Refresh the homepage to view it.';await loadAdminContent();showMessage('Content published.','success');
 });
 // Extend the existing admin initializer after the admin role gate succeeds.
 const adminContentObserver=new MutationObserver(()=>{if(document.getElementById('adminContent')&&!document.getElementById('adminContent').classList.contains('hidden'))loadAdminContent();});
@@ -161,14 +167,26 @@ async function loadRuntimeCode(){
  if(!supabase)return;
  const {data,error}=await supabase.from('tag_code').select('kind,code').eq('active',true);
  if(error){console.warn('TAG runtime code:',error.message);return;}
- let style=document.getElementById('tag-dynamic-css');if(!style){style=document.createElement('style');style.id='tag-dynamic-css';document.head.append(style);}
- const html=[];let css='';let js='';
- for(const item of data||[]){if(item.kind==='html')html.push(item.code);if(item.kind==='css')css+=`\n${item.code}`;if(item.kind==='javascript')js+=`\n${item.code}`;}
+ const records=data||[];
+ const html=records.filter(x=>x.kind==='html').map(x=>x.code||'').join('\n');
+ const css=records.filter(x=>x.kind==='css').map(x=>x.code||'').join('\n');
+ const js=records.filter(x=>x.kind==='javascript').map(x=>x.code||'').join('\n');
+ let style=document.getElementById('tag-dynamic-css');
+ if(!style){style=document.createElement('style');style.id='tag-dynamic-css';document.head.append(style);}
  style.textContent=css;
- if(html.length){let mount=document.getElementById('tag-dynamic-html');if(!mount){mount=document.createElement('div');mount.id='tag-dynamic-html';document.body.append(mount);}mount.innerHTML=html.map(safeHTML).join('\n');}
- // JavaScript is intentionally executable on the public site; only Super Admin can publish it.
- if(js.trim()&&!window.__TAG_CUSTOM_JS_LOADED){window.__TAG_CUSTOM_JS_LOADED=true;try{(0,eval)(js+'\n//# sourceURL=tag-admin-code.js');}catch(e){console.error('TAG custom JavaScript error:',e);}}
+ let mount=document.getElementById('tag-dynamic-html');
+ if(html.trim()){
+  if(!mount){mount=document.createElement('div');mount.id='tag-dynamic-html';document.body.append(mount);}
+  mount.innerHTML=safeHTML(html);
+ } else if(mount){mount.remove();}
+ // Only Super Admins can write JavaScript (enforced by RLS); the saved script runs on site pages.
+ const previous=document.getElementById('tag-dynamic-js');if(previous)previous.remove();
+ if(js.trim()){
+  const script=document.createElement('script');script.id='tag-dynamic-js';script.textContent=js+'\n//# sourceURL=tag-admin-code.js';
+  document.body.append(script);
+ }
 }
+
 async function initCodeManager(){
  const form=document.getElementById('codeForm');if(!form||!supabase)return;
  const role=window.TAG_ADMIN_ROLE||'member';const kindSelect=document.getElementById('codeKind');const status=document.getElementById('codeStatus');
@@ -188,3 +206,13 @@ async function initCodeManager(){
  await refresh();
 }
 loadRuntimeCode();
+
+// Keep open TAG pages in sync with administrator-published content and code.
+if(supabase){
+ try{
+  supabase.channel('tag-live-public-updates')
+   .on('postgres_changes',{event:'*',schema:'public',table:'tag_code'},()=>loadRuntimeCode())
+   .on('postgres_changes',{event:'*',schema:'public',table:'tag_content'},()=>loadPublicContent())
+   .subscribe();
+ }catch(err){console.warn('TAG live updates unavailable; reload the page to fetch changes.',err);}
+}
