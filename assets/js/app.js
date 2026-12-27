@@ -51,6 +51,9 @@ async function initAdmin(){
   const stats=document.querySelectorAll('.stats strong');if(stats[0])stats[0].textContent=String(users??'—');
   if(gate)gate.remove();document.getElementById('adminContent')?.classList.remove('hidden');
   if(profile?.role==='super_admin'){document.getElementById('superAdminPanel')?.classList.remove('hidden');document.getElementById('superAdminPanel')?.classList.add('panel');}
+  window.TAG_ADMIN_ROLE=profile?.role||'member';
+  initCodeManager();
+  initBankAccountManager();
   document.getElementById('signOut')?.addEventListener('click',async()=>{await supabase.auth.signOut();location.href='index.html'});
 }
 initDashboard();initAdmin();
@@ -103,6 +106,7 @@ if(contentForm)contentForm.addEventListener('submit',async e=>{
 const adminContentObserver=new MutationObserver(()=>{if(document.getElementById('adminContent')&&!document.getElementById('adminContent').classList.contains('hidden'))loadAdminContent();});
 const adminRoot=document.getElementById('adminContent');if(adminRoot)adminContentObserver.observe(adminRoot,{attributes:true,attributeFilter:['class']});
 loadPublicContent();
+loadPublicBankAccount();
 
 const adminRoleForm=document.getElementById('adminRoleForm');
 if(adminRoleForm)adminRoleForm.addEventListener('submit',async e=>{
@@ -113,3 +117,74 @@ if(adminRoleForm)adminRoleForm.addEventListener('submit',async e=>{
  status.textContent=error?error.message:(makeAdmin?'Admin access granted.':'Admin access revoked; account is now a Member.');
  if(!error)adminRoleForm.reset();
 });
+
+
+// Public bank account display and administrator editor.
+async function loadPublicBankAccount(){
+ const host=document.getElementById('publicBankAccount');if(!host||!supabase)return;
+ const {data,error}=await supabase.from('tag_bank_account').select('bank_name,account_name,account_number').eq('active',true).maybeSingle();
+ if(error){host.textContent='Bank account details are temporarily unavailable.';return;}
+ if(!data){host.textContent='Bank account details have not been published yet.';return;}
+ host.innerHTML='';
+ for(const [label,value] of [['Bank Name',data.bank_name],['Account Name',data.account_name],['Account Number',data.account_number]]){
+  const item=document.createElement('div');const b=document.createElement('b');b.textContent=label;const p=document.createElement('p');p.textContent=value;item.append(b,p);host.append(item);
+ }
+ const copy=document.createElement('button');copy.className='btn primary';copy.textContent='Copy Account Number';copy.addEventListener('click',()=>window.copyText(data.account_number));host.append(copy);
+}
+async function initBankAccountManager(){
+ const form=document.getElementById('bankAccountForm');if(!form||!supabase)return;
+ const status=document.getElementById('bankAccountStatus');
+ const {data:existing,error:readError}=await supabase.from('tag_bank_account').select('bank_name,account_name,account_number').eq('id',1).maybeSingle();
+ if(existing){form.elements.bank_name.value=existing.bank_name;form.elements.account_name.value=existing.account_name;form.elements.account_number.value=existing.account_number;}
+ if(readError)status.textContent=readError.message;
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const f=new FormData(form);const bank_name=String(f.get('bank_name')).trim();const account_name=String(f.get('account_name')).trim();const account_number=String(f.get('account_number')).trim();
+  if(!/^\d{10}$/.test(account_number)){status.textContent='Account number must contain exactly 10 digits.';return;}
+  const {data:{session}}=await supabase.auth.getSession();
+  const {error}=await supabase.from('tag_bank_account').upsert({id:1,bank_name,account_name,account_number,active:true,updated_at:new Date().toISOString(),updated_by:session?.user?.id},{onConflict:'id'});
+  status.textContent=error?error.message:'Bank account saved successfully.';
+  if(!error)await loadPublicBankAccount();
+ });
+}
+
+// Runtime website code: HTML is sanitized, CSS is scoped to a dedicated style tag.
+function safeHTML(source){
+ const template=document.createElement('template');template.innerHTML=String(source||'');
+ template.content.querySelectorAll('script,iframe,object,embed,link,meta,base').forEach(n=>n.remove());
+ template.content.querySelectorAll('*').forEach(el=>{
+  [...el.attributes].forEach(a=>{const n=a.name.toLowerCase(),v=a.value.trim().toLowerCase();
+   if(n.startsWith('on')||((n==='href'||n==='src'||n==='xlink:href')&&(v.startsWith('javascript:')||v.startsWith('data:text/html'))))el.removeAttribute(a.name);
+  });
+ });return template.innerHTML;
+}
+async function loadRuntimeCode(){
+ if(!supabase)return;
+ const {data,error}=await supabase.from('tag_code').select('kind,code').eq('active',true);
+ if(error){console.warn('TAG runtime code:',error.message);return;}
+ let style=document.getElementById('tag-dynamic-css');if(!style){style=document.createElement('style');style.id='tag-dynamic-css';document.head.append(style);}
+ const html=[];let css='';let js='';
+ for(const item of data||[]){if(item.kind==='html')html.push(item.code);if(item.kind==='css')css+=`\n${item.code}`;if(item.kind==='javascript')js+=`\n${item.code}`;}
+ style.textContent=css;
+ if(html.length){let mount=document.getElementById('tag-dynamic-html');if(!mount){mount=document.createElement('div');mount.id='tag-dynamic-html';document.body.append(mount);}mount.innerHTML=html.map(safeHTML).join('\n');}
+ // JavaScript is intentionally executable on the public site; only Super Admin can publish it.
+ if(js.trim()&&!window.__TAG_CUSTOM_JS_LOADED){window.__TAG_CUSTOM_JS_LOADED=true;try{(0,eval)(js+'\n//# sourceURL=tag-admin-code.js');}catch(e){console.error('TAG custom JavaScript error:',e);}}
+}
+async function initCodeManager(){
+ const form=document.getElementById('codeForm');if(!form||!supabase)return;
+ const role=window.TAG_ADMIN_ROLE||'member';const kindSelect=document.getElementById('codeKind');const status=document.getElementById('codeStatus');
+ const refresh=async()=>{
+  const host=document.getElementById('codeList');const {data,error}=await supabase.from('tag_code').select('kind,updated_at').order('kind');
+  if(error){host.textContent='Code records: '+error.message;return;}
+  host.innerHTML='<h3>Saved code</h3>';
+  for(const item of data||[]){const row=document.createElement('div');row.className='refrow';row.style='justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf0f4';const label=document.createElement('span');label.textContent=item.kind.toUpperCase()+' — '+new Date(item.updated_at).toLocaleString();const edit=document.createElement('button');edit.className='btn';edit.textContent='Edit';edit.onclick=async()=>{const {data:record}=await supabase.from('tag_code').select('kind,code').eq('kind',item.kind).single();if(record){kindSelect.value=record.kind;document.getElementById('codeValue').value=record.code;status.textContent='Loaded '+record.kind+' for editing.';}};const del=document.createElement('button');del.className='btn';del.textContent='Remove';del.onclick=async()=>{if(!confirm('Remove '+item.kind+' code?'))return;const {error}=await supabase.from('tag_code').delete().eq('kind',item.kind);status.textContent=error?error.message:'Removed. Refreshing website code…';if(!error){await refresh();await loadRuntimeCode();}};row.append(label,edit,del);host.append(row);}
+ };
+ kindSelect.addEventListener('change',()=>{if(kindSelect.value==='javascript'&&role!=='super_admin'){status.textContent='JavaScript is restricted to Super Admin.';kindSelect.value='html';}});
+ form.addEventListener('submit',async e=>{e.preventDefault();const kind=kindSelect.value;const code=document.getElementById('codeValue').value;
+  if(kind==='javascript'&&role!=='super_admin'){status.textContent='Only Super Admin can save JavaScript.';return;}
+  if(!code.trim()){status.textContent='Enter code first.';return;}
+  const {error}=await supabase.from('tag_code').upsert({kind,code,active:true,updated_at:new Date().toISOString()},{onConflict:'kind'});
+  status.textContent=error?error.message:'Saved to Supabase. Reloading website code…';if(!error){await refresh();await loadRuntimeCode();}
+ });
+ await refresh();
+}
+loadRuntimeCode();

@@ -138,3 +138,48 @@ begin
 end; $$;
 revoke all on function public.set_tag_admin(uuid,boolean) from public;
 grant execute on function public.set_tag_admin(uuid,boolean) to authenticated;
+
+
+-- Live Code Manager. Apply this section to existing projects as well.
+create table if not exists public.tag_code (
+  kind text primary key check (kind in ('html','css','javascript')),
+  code text not null default '',
+  active boolean not null default true,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id)
+);
+alter table public.tag_code enable row level security;
+drop policy if exists "Public can read active TAG code" on public.tag_code;
+create policy "Public can read active TAG code" on public.tag_code
+ for select to anon, authenticated using (active = true or public.is_tag_admin());
+drop policy if exists "Admins manage HTML CSS code" on public.tag_code;
+create policy "Admins manage HTML CSS code" on public.tag_code
+ for all to authenticated using (public.is_tag_admin() and kind in ('html','css'))
+ with check (public.is_tag_admin() and kind in ('html','css'));
+drop policy if exists "Super Admin manages all TAG code" on public.tag_code;
+create policy "Super Admin manages all TAG code" on public.tag_code
+ for all to authenticated using (public.is_tag_super_admin())
+ with check (public.is_tag_super_admin());
+grant select on public.tag_code to anon, authenticated;
+grant insert, update, delete on public.tag_code to authenticated;
+
+
+-- Official bank account details managed by TAG administrators.
+create table if not exists public.tag_bank_account (
+  id integer primary key default 1 check (id = 1),
+  bank_name text not null check (char_length(bank_name) between 2 and 80),
+  account_name text not null check (char_length(account_name) between 2 and 120),
+  account_number text not null check (account_number ~ '^[0-9]{10}$'),
+  active boolean not null default true,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id)
+);
+alter table public.tag_bank_account enable row level security;
+drop policy if exists "Public can view active TAG bank account" on public.tag_bank_account;
+create policy "Public can view active TAG bank account" on public.tag_bank_account
+  for select to anon, authenticated using (active = true or public.is_tag_admin());
+drop policy if exists "Admins manage TAG bank account" on public.tag_bank_account;
+create policy "Admins manage TAG bank account" on public.tag_bank_account
+  for all to authenticated using (public.is_tag_admin()) with check (public.is_tag_admin());
+grant select on public.tag_bank_account to anon, authenticated;
+grant insert, update, delete on public.tag_bank_account to authenticated;

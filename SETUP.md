@@ -69,3 +69,10 @@ update public.profiles set role='super_admin' where id='YOUR_AUTH_USER_UUID';
 - Sign in again and open `admin.html`. Your Super Admin panel will appear.
 - To promote another registered member, copy that member's UUID from Supabase Authentication → Users and use the Super Admin panel. You can also revoke an ordinary Admin's access.
 - Ordinary Admins can manage content but cannot grant/revoke admin roles. Super Admin accounts cannot be changed through the website. Keep your Super Admin email/password secure and enable MFA in Supabase where available.
+
+## Live Code Manager update
+After deploying the updated files, open Supabase SQL Editor and run the **Live Code Manager** section at the bottom of `supabase/schema.sql` (or run the updated schema if this is a new project). HTML/CSS editing is available to Admin and Super Admin. JavaScript editing is restricted by database Row Level Security to Super Admin. The website loads active code from `tag_code` on page load. Review custom JavaScript carefully before saving: it executes in visitors' browsers.
+
+## Bank Account Manager update
+
+If you are updating an existing Supabase project, run the new `tag_bank_account` table section at the end of `supabase/schema.sql` in the Supabase SQL Editor. Admins can then set the official bank name, account name and 10-digit account number from Admin Dashboard. The active account details are publicly readable on the website by design; do not enter personal or temporary account details.
