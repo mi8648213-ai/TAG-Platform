@@ -1,28 +1,21 @@
 # TAG Platform
 
-A responsive starter website/interface for TAG, based on the supplied platform blueprint and the requested 10-level structure.
-
-## Levels
-1. ₦15,000
-2. ₦20,000
-3. ₦30,000
-4. ₦40,000
-5. ₦50,000
-6. ₦60,000
-7. ₦72,000
-8. ₦84,000
-9. ₦96,000
-10. ₦108,000
+Responsive TAG website with Supabase authentication integration and protected member/admin pages.
 
 ## Included
-- Public homepage
-- Levels 1–10
-- Referral section
-- Demo registration/login modals
-- Member dashboard
-- Admin dashboard
-- Responsive CSS
-- assets/images, assets/videos, assets/audio folders
+- Public homepage and TAG level information
+- Supabase email/password registration and login
+- Member profile dashboard
+- Admin-role gate
+- Admin content manager for announcements, image uploads and programming/code examples
+- Public homepage section for published content
+- Supabase SQL schema with Row Level Security and referral-code profile field
+- Setup instructions in `SETUP.md`
 
-## Important
-This ZIP is a front-end/demo foundation, not a production financial system. Before accepting real customer funds, connect a secure backend, database, verified payment provider/webhooks, KYC/AML, authentication, audit logs, legal documents, and applicable Nigerian compliance requirements. Do not present rewards as guaranteed returns unless they are legally and genuinely supportable.
+## Before use
+This ZIP is not live until you create a Supabase project, run `supabase/schema.sql`, and add your Project URL and anon/public key to `assets/js/supabase-config.js`. Do not put a service-role key in browser code.
+
+Financial features (payments, deposits, withdrawals, wallet credits, commissions and rewards) are intentionally disabled. No returns are guaranteed. Read `SETUP.md` before deployment.
+
+
+Super Admin role governance is included: only the Super Admin can grant/revoke ordinary Admin access. See SETUP.md before deployment.
