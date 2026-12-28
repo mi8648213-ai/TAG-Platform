@@ -216,3 +216,64 @@ if(supabase){
    .subscribe();
  }catch(err){console.warn('TAG live updates unavailable; reload the page to fetch changes.',err);}
 }
+// TAG extra features: daily reward, deposit, referral link, unlimited signup
+const tagRefParam=new URLSearchParams(location.search).get('ref');
+if(tagRefParam){const obs=new MutationObserver(()=>{const i=document.querySelector('input[name="referral_code"]');if(i&&!i.value)i.value=tagRefParam.toUpperCase();});obs.observe(document.body,{childList:true,subtree:true});}
+const tagDailyCodes=[
+{lang:'JavaScript',code:"console.log('TAG Daily Reward');"},
+{lang:'Python',code:"print('TAG Daily Reward')"},
+{lang:'JavaScript',code:"const reward = 10;\nconsole.log(reward);"},
+{lang:'Python',code:"reward = 10\nprint(reward)"},
+{lang:'HTML',code:"<h1>TAG Platform</h1>"},
+{lang:'CSS',code:".tag { color: green; }"},
+{lang:'JavaScript',code:"let level = 1;\nlevel++;\nconsole.log(level);"}];
+async function tagExtraDashboard(){
+  const refEl=document.getElementById('dashRef');
+  if(!refEl||refEl.textContent.trim()==='—'||document.getElementById('tagExtra')){setTimeout(tagExtraDashboard,700);return;}
+  const code=refEl.textContent.trim();
+  const link=location.origin+location.pathname.replace(/dashboard\.html$/,'index.html')+'?ref='+encodeURIComponent(code);
+  const today=tagDailyCodes[new Date().getDay()];
+  const box=document.createElement('div');box.id='tagExtra';
+  box.innerHTML=`<div class="panel"><h2>My Referral Link</h2><p>Share this link. Unlimited people can create a TAG account with it.</p><input id="tagRefLink" readonly style="width:100%;padding:12px;margin:8px 0" value="${link}"><button class="btn primary" id="tagCopyLink">Copy Link</button> <button class="btn" id="tagShareLink">Share Link</button></div>
+  <div class="panel"><h2>Daily Programming Reward</h2><p>Today's ${today.lang} code:</p><pre style="white-space:pre-wrap;background:#172033;color:#fff;padding:14px;border-radius:10px"></pre><button class="btn primary" id="tagClaim">Claim Daily Reward</button><p id="tagClaimMsg"></p></div>
+  <div class="panel"><h2>Deposit</h2><p>Enter amount and payment reference. Admin will confirm it before your wallet is credited.</p><input id="tagDepAmount" type="number" min="100" placeholder="Amount e.g. 1000" style="width:100%;padding:12px;margin:6px 0"><input id="tagDepRef" placeholder="Payment reference / sender name" style="width:100%;padding:12px;margin:6px 0"><button class="btn primary" id="tagDeposit">Submit Deposit</button><p id="tagDepMsg"></p></div>`;
+  document.querySelector('.stats')?.after(box);
+  box.querySelector('pre').textContent=today.code;
+  document.getElementById('tagCopyLink').onclick=()=>window.copyText(link);
+  document.getElementById('tagShareLink').onclick=async()=>{if(navigator.share)await navigator.share({title:'Join TAG',text:'Create your TAG account',url:link});else window.copyText(link);};
+  document.getElementById('tagClaim').onclick=async()=>{
+    const msg=document.getElementById('tagClaimMsg');
+    const {data,error}=await supabase.rpc('claim_daily_reward');
+    msg.textContent=error?('Could not claim: '+error.message):('Claimed successfully. Total points: '+data);
+  };
+  document.getElementById('tagDeposit').onclick=async()=>{
+    const msg=document.getElementById('tagDepMsg');
+    const amount=Number(document.getElementById('tagDepAmount').value);
+    const reference=document.getElementById('tagDepRef').value.trim();
+    if(!amount||amount<100||!reference){msg.textContent='Enter amount (minimum 100) and payment reference.';return;}
+    const {data:{session}}=await supabase.auth.getSession();
+    const {error}=await supabase.from('deposit_requests').insert({user_id:session.user.id,amount,reference});
+    msg.textContent=error?('Could not submit: '+error.message):'Deposit submitted. Status: pending admin confirmation.';
+  };
+}
+if(document.body.dataset.page==='member')tagExtraDashboard();
+
+// TAG manager contact and direct deposit account
+if(!document.getElementById('tagManagerBtn')){
+  const a=document.createElement('a');
+  a.id='tagManagerBtn';a.href='https://t.me/chloeAndy01';a.target='_blank';a.rel='noopener';
+  a.textContent='Contact Manager @chloeAndy01';
+  a.style='position:fixed;right:16px;bottom:16px;z-index:9999;background:#172033;color:#fff;padding:12px 16px;border-radius:999px;text-decoration:none;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.25)';
+  document.body.append(a);
+}
+function tagDepositAccount(){
+  const btn=document.getElementById('tagDeposit');
+  if(!btn){setTimeout(tagDepositAccount,700);return;}
+  if(document.getElementById('tagAccountBox'))return;
+  const box=document.createElement('div');box.id='tagAccountBox';
+  box.style='background:#f4f7fb;padding:14px;border-radius:10px;margin:10px 0';
+  box.innerHTML=`<b>Pay Deposit Directly To:</b><br>Bank: Moniepoint Microfinance<br>Account Number: <b>1088988092</b><br>Account Name: aliyu dauda dauda<br><button class="btn" id="tagCopyAccount" type="button">Copy Account Number</button><p>After payment, enter the amount and your payment reference / sender name below, then submit.</p>`;
+  btn.before(box);
+  document.getElementById('tagCopyAccount').onclick=()=>window.copyText('1088988092');
+}
+if(document.body.dataset.page==='member')tagDepositAccount();
