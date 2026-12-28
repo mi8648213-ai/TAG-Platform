@@ -366,7 +366,7 @@ setInterval(()=>{
     msg.textContent=error?('Could not submit: '+error.message):'Deposit submitted. Status: pending admin confirmation.';
   };
   let witAmount=0;
-  [1850,17000,100000,150000,250000,500000].forEach(a=>{
+  [500,1000,1500,2000,3000,5000,10000].forEach(a=>{
     const b=document.createElement('button'); b.className='btn'; b.textContent='NGN '+a.toLocaleString();
     b.onclick=()=>{witAmount=a;document.querySelectorAll('#tagWitAmounts .btn').forEach(x=>x.classList.remove('primary'));b.classList.add('primary');};
     document.getElementById('tagWitAmounts').appendChild(b);
