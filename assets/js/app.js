@@ -432,6 +432,10 @@ setInterval(async()=>{
       b.className='btn primary'; b.textContent='Approve Deposit';
       b.onclick=async()=>{b.disabled=true;const {error:e}=await supabase.rpc('approve_deposit',{p_id:d.id});if(e){alert(e.message);b.disabled=false;}else location.reload();};
       row.appendChild(document.createElement('br')); row.appendChild(b);
+      const rj=document.createElement('button');
+      rj.className='btn'; rj.textContent='Reject Deposit'; rj.style.marginLeft='8px';
+      rj.onclick=async()=>{if(!confirm('Reject this deposit? Make sure the money did not enter your account.'))return;rj.disabled=true;const {error:e}=await supabase.rpc('reject_deposit',{p_id:d.id});if(e){alert(e.message);rj.disabled=false;}else location.reload();};
+      row.appendChild(rj);
     }
     list.appendChild(row);
   });
