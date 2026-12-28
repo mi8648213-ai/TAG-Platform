@@ -467,3 +467,37 @@ setInterval(async()=>{
     anchor.parentElement.appendChild(box);
   }catch(e){}
 },900);
+
+// TAG Admin: withdrawal requests, mark paid or reject with refund
+setInterval(async()=>{
+  const anchor=document.getElementById('bankAccountManager');
+  if(!anchor||document.getElementById('tagAdminWithdrawals'))return;
+  const panel=document.createElement('div');
+  panel.className='panel'; panel.id='tagAdminWithdrawals';
+  panel.innerHTML='<h2>Withdrawal Requests</h2><p>Send the money to the member bank account first, then click Mark Paid. Reject refunds the wallet.</p><div id="tagAdminWitList">Loading...</div>';
+  anchor.before(panel);
+  const list=document.getElementById('tagAdminWitList');
+  const {data,error}=await supabase.rpc('admin_withdrawal_list');
+  if(error){list.textContent='Could not load: '+error.message;return;}
+  if(!data.length){list.textContent='No withdrawal requests yet.';return;}
+  list.innerHTML='';
+  data.forEach(w=>{
+    const row=document.createElement('div');
+    row.style.cssText='border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0';
+    row.innerHTML='<strong></strong><br>Amount: NGN '+Number(w.amount).toLocaleString()+'<br>Bank: <span class="b"></span><br>Account number: <span class="n"></span><br>Account name: <span class="a"></span><br>Status: '+w.status+'<br>';
+    row.querySelector('strong').textContent=w.email;
+    row.querySelector('.b').textContent=w.bank_name||'-';
+    row.querySelector('.n').textContent=w.account_number||'-';
+    row.querySelector('.a').textContent=w.account_name||'-';
+    if(w.status==='pending'){
+      const paid=document.createElement('button');
+      paid.className='btn primary'; paid.textContent='Mark Paid';
+      paid.onclick=async()=>{if(!confirm('Have you sent NGN '+Number(w.amount).toLocaleString()+' to this account?'))return;paid.disabled=true;const {error:e}=await supabase.rpc('approve_withdrawal',{p_id:w.id});if(e){alert(e.message);paid.disabled=false;}else location.reload();};
+      const rej=document.createElement('button');
+      rej.className='btn'; rej.textContent='Reject and Refund'; rej.style.marginLeft='8px';
+      rej.onclick=async()=>{if(!confirm('Reject this withdrawal and refund the wallet?'))return;rej.disabled=true;const {error:e}=await supabase.rpc('reject_withdrawal',{p_id:w.id});if(e){alert(e.message);rej.disabled=false;}else location.reload();};
+      row.appendChild(paid); row.appendChild(rej);
+    }
+    list.appendChild(row);
+  });
+},700);
