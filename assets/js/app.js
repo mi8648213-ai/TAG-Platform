@@ -436,3 +436,34 @@ setInterval(async()=>{
     list.appendChild(row);
   });
 },700);
+
+// TAG Referral: capture ?ref=CODE and show my referral link
+(function(){
+  const ref=new URLSearchParams(location.search).get('ref');
+  if(ref)localStorage.setItem('tag_ref',ref);
+})();
+setInterval(async()=>{
+  try{
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user)return;
+    const saved=localStorage.getItem('tag_ref');
+    if(saved){await supabase.rpc('set_referrer',{p_code:saved});localStorage.removeItem('tag_ref');}
+    if(document.getElementById('tagReferralBox'))return;
+    const heads=[...document.querySelectorAll('h1,h2,h3')];
+    const anchor=heads.find(h=>/daily reward|reward/i.test(h.textContent));
+    if(!anchor)return;
+    const {data:p}=await supabase.from('profiles').select('referral_code,vip_level').eq('id',user.id).single();
+    if(!p||!p.referral_code)return;
+    const link=new URL('index.html',location.href).href+'?ref='+p.referral_code;
+    const box=document.createElement('div');
+    box.id='tagReferralBox';
+    box.style.cssText='border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;word-break:break-all';
+    box.innerHTML='<strong>My Referral Link</strong><br><small>Share this link. When the person you invited deposits and admin approves it, you earn a bonus according to your level.</small><br><br><span></span><br><br>';
+    box.querySelector('span').textContent=link;
+    const b=document.createElement('button');
+    b.className='btn primary'; b.textContent='Copy Referral Link';
+    b.onclick=async()=>{await navigator.clipboard.writeText(link);b.textContent='Copied';};
+    box.appendChild(b);
+    anchor.parentElement.appendChild(box);
+  }catch(e){}
+},900);
