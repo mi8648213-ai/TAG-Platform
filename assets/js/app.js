@@ -262,8 +262,8 @@ if(document.body.dataset.page==='member')tagExtraDashboard();
 if(!document.getElementById('tagManagerBtn')){
   const a=document.createElement('a');
   a.id='tagManagerBtn';a.href='https://t.me/chloeAndy01';a.target='_blank';a.rel='noopener';
-  a.textContent='Contact Manager @chloeAndy01';
-  a.style='position:fixed;right:16px;bottom:16px;z-index:9999;background:#172033;color:#fff;padding:12px 16px;border-radius:999px;text-decoration:none;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.25)';
+  a.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21.94 4.4 18.9 18.72c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.95.46l.34-4.86 8.85-8c.38-.34-.08-.53-.6-.19L7.2 12.37 2.5 10.9c-1.02-.32-1.04-1.02.21-1.51l18.4-7.1c.85-.32 1.6.2 1.83 1.11z"/></svg> Contact Manager';
+  a.style='position:fixed;right:16px;bottom:16px;z-index:9999;background:#172033;color:#fff;padding:12px 16px;border-radius:999px;text-decoration:none;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.25)';
   document.body.append(a);
 }
 function tagDepositAccount(){
