@@ -277,3 +277,42 @@ function tagDepositAccount(){
   document.getElementById('tagCopyAccount').onclick=()=>window.copyText('1088988092');
 }
 if(document.body.dataset.page==='member')tagDepositAccount();
+
+// TAG reward levels: member view + admin open/close
+async function tagLevels(){
+ const {data:levels}=await supabase.from('reward_levels').select('*').order('level');
+ if(!levels)return;
+ const money=n=>'₦'+Number(n).toLocaleString('en-NG');
+ if(document.body.dataset.page==='member'){
+  const btn=document.getElementById('tagClaim');
+  if(!btn){setTimeout(tagLevels,700);return;}
+  if(document.getElementById('tagLevelsBox'))return;
+  const {data:{session}}=await supabase.auth.getSession(); if(!session)return;
+  const {data:deps}=await supabase.from('deposit_requests').select('amount').eq('user_id',session.user.id).eq('status','approved');
+  const total=(deps||[]).reduce((s,d)=>s+Number(d.amount),0);
+  const mine=[...levels].reverse().find(l=>l.is_open&&l.price<=total);
+  const box=document.createElement('div');box.id='tagLevelsBox';box.className='panel';
+  box.innerHTML='<h2>Reward Levels</h2><p>Your approved deposit: <b>'+money(total)+'</b>'+(mine?' | Your Level: <b>Level '+mine.level+'</b> | Daily Reward: <b>'+money(mine.daily_reward)+'</b>':' | You have no level yet. Level 1 starts at '+money(15000)+'.')+'</p>'+levels.map(l=>'<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0;'+(mine&&mine.level===l.level?'background:#e8f7ee;font-weight:700':'')+'"><span>Level '+l.level+' - '+money(l.price)+'</span><span>'+money(l.daily_reward)+' / day</span><span>'+(l.is_open?(mine&&mine.level===l.level?'Your Level':'Open'):'Closed / Coming Soon')+'</span></div>').join('');
+  btn.closest('.panel').before(box);
+  if(mine){btn.textContent='Claim '+money(mine.daily_reward)+' (Level '+mine.level+')';}
+  else{btn.textContent='Claim Daily Reward';}
+  btn.onclick=async()=>{
+   const msg=document.getElementById('tagClaimMsg');
+   const {data,error}=await supabase.rpc('claim_daily_reward');
+   msg.textContent=error?('Could not claim: '+error.message):('Claimed successfully: '+money(data)+' added to your wallet.');
+  };
+ }
+ if(document.body.dataset.page==='admin'){
+  const main=document.querySelector('.dash-main'); if(!main||document.getElementById('tagLevelsAdmin'))return;
+  const box=document.createElement('div');box.id='tagLevelsAdmin';box.className='panel';
+  box.innerHTML='<h2>Reward Levels Control</h2><p>Open or close each level one by one. Closed levels show as Closed / Coming Soon to members.</p>'+levels.map(l=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0"><span><b>Level '+l.level+'</b> - '+money(l.price)+' = '+money(l.daily_reward)+'/day</span><span>'+(l.is_open?'Open':'Closed')+'</span><button class="btn '+(l.is_open?'':'primary')+'" data-lvl="'+l.level+'" data-open="'+l.is_open+'">'+(l.is_open?'Close':'Open')+' Level '+l.level+'</button></div>').join('')+'<p id="tagLevelsMsg"></p>';
+  main.append(box);
+  box.querySelectorAll('button[data-lvl]').forEach(b=>b.onclick=async()=>{
+   const open=b.dataset.open!=='true';
+   const {error}=await supabase.from('reward_levels').update({is_open:open}).eq('level',Number(b.dataset.lvl));
+   document.getElementById('tagLevelsMsg').textContent=error?error.message:('Level '+b.dataset.lvl+(open?' opened.':' closed.'));
+   if(!error)setTimeout(()=>location.reload(),800);
+  });
+ }
+}
+tagLevels();
