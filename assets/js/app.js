@@ -407,3 +407,32 @@ setInterval(async()=>{
     document.getElementById('tagVipTotal').textContent='Total deposit: NGN '+Number(data?.total_deposit||0).toLocaleString();
   }
 },700);
+
+// TAG Admin: members who deposited, with VIP level
+setInterval(async()=>{
+  const anchor=document.getElementById('bankAccountManager');
+  if(!anchor||document.getElementById('tagAdminDeposits'))return;
+  const panel=document.createElement('div');
+  panel.className='panel'; panel.id='tagAdminDeposits';
+  panel.innerHTML='<h2>Members Who Deposited</h2><p>Deposit, VIP level and approval.</p><div id="tagAdminDepList">Loading...</div>';
+  anchor.before(panel);
+  const list=document.getElementById('tagAdminDepList');
+  const {data,error}=await supabase.rpc('admin_deposit_list');
+  if(error){list.textContent='Could not load: '+error.message;return;}
+  if(!data.length){list.textContent='No deposits yet.';return;}
+  list.innerHTML='';
+  data.forEach(d=>{
+    const row=document.createElement('div');
+    row.style.cssText='border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0';
+    row.innerHTML='<strong></strong><br>Amount: NGN '+Number(d.amount).toLocaleString()+'<br>VIP Level: '+(d.vip_level>0?'VIP '+d.vip_level:'No VIP')+'<br>Total deposit: NGN '+Number(d.total_deposit||0).toLocaleString()+'<br>Status: '+d.status+'<br><small></small> ';
+    row.querySelector('strong').textContent=d.email;
+    row.querySelector('small').textContent='Reference: '+(d.reference||'-');
+    if(d.status==='pending'){
+      const b=document.createElement('button');
+      b.className='btn primary'; b.textContent='Approve Deposit';
+      b.onclick=async()=>{b.disabled=true;const {error:e}=await supabase.rpc('approve_deposit',{p_id:d.id});if(e){alert(e.message);b.disabled=false;}else location.reload();};
+      row.appendChild(document.createElement('br')); row.appendChild(b);
+    }
+    list.appendChild(row);
+  });
+},700);
