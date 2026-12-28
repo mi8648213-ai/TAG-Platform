@@ -523,3 +523,53 @@ setInterval(async()=>{
   const {data:wits,error:we}=await supabase.from('withdrawal_requests').select('amount,bank_name,account_number,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
   witBox.innerHTML=we?('Could not load: '+we.message):(!wits.length?'No withdrawals yet.':wits.map(w=>'<div style="display:flex;justify-content:space-between;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0"><span>NGN '+Number(w.amount).toLocaleString()+'</span><span>'+new Date(w.created_at).toLocaleDateString()+'</span><b>'+w.status+'</b></div>').join(''));
 },700);
+
+// TAG admin search: find member by name or phone, promote without UUID
+setInterval(()=>{
+  const form=document.getElementById('adminRoleForm');
+  if(!form||document.getElementById('tagAdminSearch'))return;
+  const box=document.createElement('div');
+  box.id='tagAdminSearch'; box.style.marginBottom='16px';
+  box.innerHTML='<h3>Find Member</h3><div style="display:flex;gap:8px"><input id="tagAdminQ" placeholder="Name or phone number" style="flex:1"><button class="btn" id="tagAdminBtn" type="button">Search</button></div><div id="tagAdminResults"></div><h3>Current Admins</h3><div id="tagAdminList">Loading...</div>';
+  form.before(box);
+  async function loadAdmins(){
+    const list=document.getElementById('tagAdminList');
+    const {data,error}=await supabase.from('profiles').select('id,full_name,phone,role').in('role',['admin','super_admin']);
+    if(error){list.textContent='Could not load: '+error.message;return;}
+    list.innerHTML=data.length?'':'No admins yet.';
+    data.forEach(p=>{
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0';
+      row.innerHTML='<span><b>'+(p.full_name||'No name')+'</b> '+(p.phone||'')+'<br><small>'+p.role+'</small></span>';
+      if(p.role==='admin'){
+        const b=document.createElement('button');
+        b.className='btn'; b.textContent='Revoke';
+        b.onclick=async()=>{if(!confirm('Remove admin access for '+(p.full_name||p.phone)+'?'))return;b.disabled=true;const {error:e}=await supabase.rpc('set_tag_admin',{target_user:p.id,make_admin:false});if(e){alert(e.message);b.disabled=false;}else loadAdmins();};
+        row.appendChild(b);
+      }
+      list.appendChild(row);
+    });
+  }
+  loadAdmins();
+  document.getElementById('tagAdminBtn').onclick=async()=>{
+    const q=document.getElementById('tagAdminQ').value.trim();
+    const out=document.getElementById('tagAdminResults');
+    if(q.length<3){out.textContent='Type at least 3 characters.';return;}
+    out.textContent='Searching...';
+    const {data,error}=await supabase.from('profiles').select('id,full_name,phone,role').or('full_name.ilike.%'+q+'%,phone.ilike.%'+q+'%').limit(10);
+    if(error){out.textContent='Could not search: '+error.message;return;}
+    out.innerHTML=data.length?'':'No member found.';
+    data.forEach(p=>{
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0';
+      row.innerHTML='<span><b>'+(p.full_name||'No name')+'</b> '+(p.phone||'')+'<br><small>'+p.role+'</small></span>';
+      const b=document.createElement('button');
+      b.className='btn';
+      b.textContent=p.role==='member'?'Make Admin':'Already '+p.role;
+      b.disabled=p.role!=='member';
+      b.onclick=async()=>{if(!confirm('Make '+(p.full_name||p.phone)+' an admin? They will see deposits, withdrawals and members.'))return;b.disabled=true;const {error:e}=await supabase.rpc('set_tag_admin',{target_user:p.id,make_admin:true});if(e){alert(e.message);b.disabled=false;}else{b.textContent='Now Admin';loadAdmins();}};
+      row.appendChild(b);
+      out.appendChild(row);
+    });
+  };
+},700);
