@@ -378,3 +378,32 @@ setInterval(()=>{
     msg.textContent=error?error.message:'Withdrawal submitted. Status: pending.';
   };
 },700);
+
+// TAG Reward tab: VIP level + Daily Reward, hidden until clicked
+setInterval(async()=>{
+  const dw=document.getElementById('tagDW');
+  if(!dw||document.getElementById('tagTabRew'))return;
+  const claim=document.getElementById('tagClaim'); if(!claim)return;
+  const dailyPanel=claim.closest('.panel');
+  const tabRow=dw.querySelector('div');
+  const rewBtn=document.createElement('button');
+  rewBtn.className='btn'; rewBtn.id='tagTabRew'; rewBtn.style.flex='1'; rewBtn.textContent='Reward';
+  tabRow.appendChild(rewBtn);
+  const box=document.createElement('div');
+  box.id='tagRewBox'; box.style.display='none';
+  box.innerHTML='<div style="background:#fff7e6;padding:14px;border-radius:12px;margin:10px 0"><strong id="tagVipLevel">VIP Level: ...</strong><br><span id="tagVipTotal"></span></div>';
+  dw.appendChild(box);
+  if(dailyPanel&&dailyPanel!==dw){dailyPanel.style.boxShadow='none';dailyPanel.style.padding='0';box.appendChild(dailyPanel);}
+  const dep=document.getElementById('tagDepBox'), wit=document.getElementById('tagWitBox');
+  const show=(el)=>{[dep,wit,box].forEach(x=>x.style.display=x===el?'block':'none');};
+  document.getElementById('tagTabDep').onclick=()=>show(dep);
+  document.getElementById('tagTabWit').onclick=()=>show(wit);
+  rewBtn.onclick=()=>show(box);
+  const {data:{session}}=await supabase.auth.getSession();
+  if(session){
+    const {data}=await supabase.from('profiles').select('vip_level,total_deposit').eq('id',session.user.id).single();
+    const vip=data?.vip_level||0;
+    document.getElementById('tagVipLevel').textContent=vip>0?('VIP Level: VIP '+vip):'VIP Level: No VIP yet';
+    document.getElementById('tagVipTotal').textContent='Total deposit: NGN '+Number(data?.total_deposit||0).toLocaleString();
+  }
+},700);
