@@ -505,3 +505,21 @@ setInterval(async()=>{
     list.appendChild(row);
   });
 },700);
+
+// TAG member history: my deposits and withdrawals with status
+setInterval(async()=>{
+  const dw=document.getElementById('tagDW');
+  if(!dw||document.getElementById('tagHistory'))return;
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user)return;
+  const panel=document.createElement('div');
+  panel.className='panel'; panel.id='tagHistory';
+  panel.innerHTML='<h2>My History</h2><h3>Deposits</h3><div id="tagHistDep">Loading...</div><h3>Withdrawals</h3><div id="tagHistWit">Loading...</div>';
+  dw.after(panel);
+  const depBox=document.getElementById('tagHistDep');
+  const witBox=document.getElementById('tagHistWit');
+  const {data:deps,error:de}=await supabase.from('deposit_requests').select('amount,reference,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+  depBox.innerHTML=de?('Could not load: '+de.message):(!deps.length?'No deposits yet.':deps.map(d=>'<div style="display:flex;justify-content:space-between;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0"><span>NGN '+Number(d.amount).toLocaleString()+'</span><span>'+new Date(d.created_at).toLocaleDateString()+'</span><b>'+d.status+'</b></div>').join(''));
+  const {data:wits,error:we}=await supabase.from('withdrawal_requests').select('amount,bank_name,account_number,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+  witBox.innerHTML=we?('Could not load: '+we.message):(!wits.length?'No withdrawals yet.':wits.map(w=>'<div style="display:flex;justify-content:space-between;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0"><span>NGN '+Number(w.amount).toLocaleString()+'</span><span>'+new Date(w.created_at).toLocaleDateString()+'</span><b>'+w.status+'</b></div>').join(''));
+},700);
