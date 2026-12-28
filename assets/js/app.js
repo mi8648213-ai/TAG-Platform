@@ -573,3 +573,40 @@ setInterval(()=>{
     });
   };
 },700);
+
+// TAG platform lock: only super admin can enter when locked
+(async()=>{
+  if(window.TAG_LOCK_CHECKED)return; window.TAG_LOCK_CHECKED=true;
+  const {data:lock}=await supabase.from('tag_platform_lock').select('locked').eq('id',1).single();
+  if(!lock)return;
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user)return;
+  const {data:profile}=await supabase.from('profiles').select('role').eq('id',user.id).single();
+  const isSuper=profile?.role==='super_admin';
+  if(lock.locked&&!isSuper){
+    const o=document.createElement('div');
+    o.style.cssText='position:fixed;inset:0;background:#111827;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px';
+    o.innerHTML='<h1>TAG Platform is Locked</h1><p>The platform is temporarily closed. Please try again later.</p>';
+    const b=document.createElement('button');
+    b.className='btn'; b.textContent='Log Out';
+    b.onclick=async()=>{await supabase.auth.signOut();location.href='index.html';};
+    o.appendChild(b);
+    document.body.appendChild(o);
+    return;
+  }
+  if(isSuper){
+    const b=document.createElement('button');
+    b.className='btn';
+    b.style.cssText='position:fixed;bottom:16px;right:16px;z-index:99998';
+    b.textContent=lock.locked?'Unlock Platform':'Lock Platform';
+    b.onclick=async()=>{
+      const msg=lock.locked?'Unlock the platform for everyone?':'Lock the platform? Nobody except you will be able to enter.';
+      if(!confirm(msg))return;
+      b.disabled=true;
+      const {error}=await supabase.from('tag_platform_lock').update({locked:!lock.locked,updated_at:new Date().toISOString()}).eq('id',1);
+      if(error){alert(error.message);b.disabled=false;}
+      else location.reload();
+    };
+    document.body.appendChild(b);
+  }
+})();
