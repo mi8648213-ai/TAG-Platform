@@ -317,3 +317,64 @@ async function tagLevels(){
  }
 }
 tagLevels();
+
+// TAG Deposit and Withdraw panel
+setInterval(()=>{
+  const btn=document.getElementById('tagDeposit');
+  if(!btn||document.getElementById('tagDW'))return;
+  const panel=btn.closest('.panel'); if(!panel)return;
+  const old=document.getElementById('tagDepAccount'); if(old)old.style.display='none';
+  panel.id='tagDW';
+  panel.innerHTML=`
+  <h2>Deposit & Withdraw</h2>
+  <div style="display:flex;gap:10px;margin:12px 0">
+    <button class="btn primary" id="tagTabDep" style="flex:1">Deposit</button>
+    <button class="btn" id="tagTabWit" style="flex:1">Withdraw</button>
+  </div>
+  <div id="tagDepBox" style="display:none">
+    <div style="display:flex;align-items:center;gap:12px;background:#eef4ff;padding:14px;border-radius:12px">
+      <div style="width:48px;height:48px;border-radius:50%;background:#0057ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800">M</div>
+      <div><strong>Moniepoint</strong><br>1088988092<br>aliyu dauda dauda</div>
+    </div>
+    <button class="btn" id="tagCopyAcct" style="margin:10px 0">Copy Account Number</button>
+    <input id="tagDepAmount" type="number" min="100" placeholder="Amount e.g. 1000" style="width:100%;padding:12px;margin:6px 0">
+    <input id="tagDepRef" placeholder="Payment reference / sender name" style="width:100%;padding:12px;margin:6px 0">
+    <button class="btn primary" id="tagDeposit2">Submit Deposit</button>
+    <p id="tagDepMsg"></p>
+  </div>
+  <div id="tagWitBox" style="display:none">
+    <p>Withdrawal time: <strong>12:00 PM - 4:00 PM</strong> every day.</p>
+    <p>Choose amount:</p>
+    <div id="tagWitAmounts" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
+    <input id="tagWitBank" placeholder="Your bank e.g. Moniepoint" style="width:100%;padding:12px;margin:6px 0">
+    <input id="tagWitAcct" inputmode="numeric" maxlength="10" placeholder="10-digit account number" style="width:100%;padding:12px;margin:6px 0">
+    <input id="tagWitName" placeholder="Account name" style="width:100%;padding:12px;margin:6px 0">
+    <button class="btn primary" id="tagWithdraw">Withdraw</button>
+    <p id="tagWitMsg"></p>
+  </div>`;
+  const dep=document.getElementById('tagDepBox'), wit=document.getElementById('tagWitBox');
+  document.getElementById('tagTabDep').onclick=()=>{dep.style.display='block';wit.style.display='none';};
+  document.getElementById('tagTabWit').onclick=()=>{wit.style.display='block';dep.style.display='none';};
+  document.getElementById('tagCopyAcct').onclick=()=>window.copyText('1088988092');
+  document.getElementById('tagDeposit2').onclick=async()=>{
+    const msg=document.getElementById('tagDepMsg');
+    const amount=Number(document.getElementById('tagDepAmount').value);
+    const reference=document.getElementById('tagDepRef').value.trim();
+    if(!amount||amount<100||!reference){msg.textContent='Enter amount (minimum 100) and payment reference.';return;}
+    const {data:{session}}=await supabase.auth.getSession();
+    const {error}=await supabase.from('deposit_requests').insert({user_id:session.user.id,amount,reference});
+    msg.textContent=error?('Could not submit: '+error.message):'Deposit submitted. Status: pending admin confirmation.';
+  };
+  let witAmount=0;
+  [1850,17000,100000,150000,250000,500000].forEach(a=>{
+    const b=document.createElement('button'); b.className='btn'; b.textContent='NGN '+a.toLocaleString();
+    b.onclick=()=>{witAmount=a;document.querySelectorAll('#tagWitAmounts .btn').forEach(x=>x.classList.remove('primary'));b.classList.add('primary');};
+    document.getElementById('tagWitAmounts').appendChild(b);
+  });
+  document.getElementById('tagWithdraw').onclick=async()=>{
+    const msg=document.getElementById('tagWitMsg');
+    if(!witAmount){msg.textContent='Choose a withdrawal amount first.';return;}
+    const {error}=await supabase.rpc('request_withdrawal',{p_amount:witAmount,p_bank:document.getElementById('tagWitBank').value,p_account_number:document.getElementById('tagWitAcct').value,p_account_name:document.getElementById('tagWitName').value});
+    msg.textContent=error?error.message:'Withdrawal submitted. Status: pending.';
+  };
+},700);
