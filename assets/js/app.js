@@ -303,6 +303,7 @@ async function tagLevels(){
   };
  }
  if(document.body.dataset.page==='admin'){
+  const {data:isAdmin}=await supabase.rpc('is_tag_admin'); if(!isAdmin)return;
   const main=document.querySelector('.dash-main'); if(!main||document.getElementById('tagLevelsAdmin'))return;
   const box=document.createElement('div');box.id='tagLevelsAdmin';box.className='panel';
   box.innerHTML='<h2>Reward Levels Control</h2><p>Open or close each level one by one. Closed levels show as Closed / Coming Soon to members.</p>'+levels.map(l=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0"><span><b>Level '+l.level+'</b> - '+money(l.price)+' = '+money(l.daily_reward)+'/day</span><span>'+(l.is_open?'Open':'Closed')+'</span><button class="btn '+(l.is_open?'':'primary')+'" data-lvl="'+l.level+'" data-open="'+l.is_open+'">'+(l.is_open?'Close':'Open')+' Level '+l.level+'</button></div>').join('')+'<p id="tagLevelsMsg"></p>';
