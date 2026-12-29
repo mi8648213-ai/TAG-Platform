@@ -763,5 +763,5 @@ async function tagInitDashboardEditor(){
 }
 tagInitDashboardEditor();
 
-async function showAdminLink(){const link=document.getElementById('adminNavLink');if(!link||!supabase)return;const {data:{session}}=await supabase.auth.getSession();if(!session)return;const {data:profile}=await supabase.from('profiles').select('role').eq('id',session.user.id).single();if(['admin','super_admin'].includes(profile?.role))link.style.display='';}
+async function showAdminLink(){const links=document.querySelectorAll('#adminNavLink,#adminTopLink');if(!links.length||!supabase)return;const {data:{session}}=await supabase.auth.getSession();if(!session)return;const {data:profile}=await supabase.from('profiles').select('role').eq('id',session.user.id).single();if(profile?.role==='super_admin')links.forEach(l=>l.style.display='');}
 showAdminLink();
