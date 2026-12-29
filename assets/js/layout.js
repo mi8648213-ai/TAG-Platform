@@ -19,7 +19,7 @@ var b=document.createElement('div');b.id='tagBrand';
 b.innerHTML='<strong>TAG</strong><small>Platform</small>';
 logo.after(b);}
 }
-ann.innerHTML='<div class="ann-badge">📣 ANNOUNCEMENT</div><h2>Barka da zuwa<br>TAG Platform.</h2><p>Ka duba daily reward dinka a kasa.</p><div class="ann-coins">🪙📈</div>';
+if(!ann.querySelector('.ann-badge')){var bd=document.createElement('div');bd.className='ann-badge';bd.textContent='📣 ANNOUNCEMENT';ann.prepend(bd);}
 var order=[ann,stats,ref,daily,dw];
 order.forEach(function(el){if(el&&el.parentElement===main)main.appendChild(el);});
 if(daily&&daily.parentElement!==main)ref.after(daily);
