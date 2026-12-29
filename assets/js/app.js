@@ -765,3 +765,46 @@ tagInitDashboardEditor();
 
 async function showAdminLink(){const links=document.querySelectorAll('#adminNavLink,#adminTopLink');if(!links.length||!supabase)return;const {data:{session}}=await supabase.auth.getSession();if(!session)return;const {data:profile}=await supabase.from('profiles').select('role').eq('id',session.user.id).single();if(profile?.role==='super_admin')links.forEach(l=>l.style.display='');}
 showAdminLink();
+
+// TAG Withdraw settings: admin edit per VIP, member day/time/amount check
+const TAG_DAYS=['','Monday','Tuesday','Wednesday','Thursday','Friday'];
+setInterval(async()=>{
+ if(document.body.dataset.page!=='admin'||document.getElementById('tagWitAdmin'))return;
+ const {data:isAdmin}=await supabase.rpc('is_tag_admin'); if(!isAdmin)return;
+ const main=document.querySelector('.dash-main'); if(!main)return;
+ const {data:levels}=await supabase.from('reward_levels').select('*').order('level'); if(!levels)return;
+ const box=document.createElement('div');box.id='tagWitAdmin';box.className='panel';
+ box.innerHTML='<h2>Withdraw Settings</h2><p>Set withdraw day, time and amount for each VIP. Two VIPs can share the same day.</p>'+levels.map(l=>'<div style="padding:12px;border:1px solid #d7e2f2;border-radius:12px;margin:8px 0"><b>VIP '+l.level+'</b><label>Withdraw Day</label><select data-wday="'+l.level+'" style="width:100%;padding:10px">'+[1,2,3,4,5].map(d=>'<option value="'+d+'"'+(l.withdraw_day===d?' selected':'')+'>'+TAG_DAYS[d]+'</option>').join('')+'</select><label>Start Time</label><input type="time" data-wstart="'+l.level+'" value="'+String(l.withdraw_start||'12:00').slice(0,5)+'"><label>End Time</label><input type="time" data-wend="'+l.level+'" value="'+String(l.withdraw_end||'16:00').slice(0,5)+'"><label>Minimum Amount (₦)</label><input type="number" data-wmin="'+l.level+'" value="'+(l.withdraw_min??500)+'"><label>Maximum Amount (₦)</label><input type="number" data-wmax="'+l.level+'" value="'+(l.withdraw_max??10000)+'"><button class="btn primary" data-wsave="'+l.level+'" style="width:100%;margin-top:10px">Save VIP '+l.level+' Withdraw</button></div>').join('')+'<p id="tagWitAdminMsg"></p>';
+ main.append(box);
+ box.querySelectorAll('button[data-wsave]').forEach(b=>b.onclick=async()=>{
+  const lvl=Number(b.dataset.wsave), q=s=>box.querySelector('[data-'+s+'="'+lvl+'"]').value;
+  const {error}=await supabase.from('reward_levels').update({withdraw_day:Number(q('wday')),withdraw_start:q('wstart'),withdraw_end:q('wend'),withdraw_min:Number(q('wmin')),withdraw_max:Number(q('wmax'))}).eq('level',lvl);
+  document.getElementById('tagWitAdminMsg').textContent=error?error.message:('VIP '+lvl+' withdraw saved: '+TAG_DAYS[Number(q('wday'))]+' '+q('wstart')+' - '+q('wend')+'.');
+ });
+},900);
+setInterval(async()=>{
+ const wit=document.getElementById('tagWitBox');
+ if(!wit||wit.dataset.witLoaded)return; wit.dataset.witLoaded='1';
+ const {data:{session}}=await supabase.auth.getSession(); if(!session)return;
+ const {data:levels}=await supabase.from('reward_levels').select('*').order('level'); if(!levels)return;
+ const {data:deps}=await supabase.from('deposit_requests').select('amount').eq('user_id',session.user.id).eq('status','approved');
+ const total=(deps||[]).reduce((s,d)=>s+Number(d.amount),0);
+ const mine=[...levels].reverse().find(l=>l.is_open&&l.price<=total);
+ window.TAG_WIT=mine||null;
+ const info=wit.querySelector('p');
+ if(info)info.innerHTML=mine?('Your VIP '+mine.level+' withdraw day: <strong>'+TAG_DAYS[mine.withdraw_day]+'</strong>, <strong>'+String(mine.withdraw_start).slice(0,5)+' - '+String(mine.withdraw_end).slice(0,5)+'</strong>. Amount: ₦'+Number(mine.withdraw_min).toLocaleString()+' - ₦'+Number(mine.withdraw_max).toLocaleString()+'.'):'You need a VIP level before you can withdraw.';
+ const btn=document.getElementById('tagWithdraw');
+ btn.addEventListener('click',e=>{
+  const msg=document.getElementById('tagWitMsg'); const m=window.TAG_WIT;
+  const stop=t=>{e.stopImmediatePropagation();e.preventDefault();msg.textContent=t;};
+  if(!m)return stop('You need a VIP level before you can withdraw.');
+  const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Lagos'}));
+  const day=now.getDay(), mins=now.getHours()*60+now.getMinutes();
+  const toMin=t=>{const[a,b]=String(t).split(':').map(Number);return a*60+b;};
+  if(day!==m.withdraw_day)return stop('Today is not your withdraw day. VIP '+m.level+' withdraws on '+TAG_DAYS[m.withdraw_day]+'.');
+  if(mins<toMin(m.withdraw_start)||mins>toMin(m.withdraw_end))return stop('Withdraw time for VIP '+m.level+' is '+String(m.withdraw_start).slice(0,5)+' - '+String(m.withdraw_end).slice(0,5)+' on '+TAG_DAYS[m.withdraw_day]+'.');
+  const sel=document.querySelector('#tagWitAmounts .primary');
+  const amt=sel?Number(sel.textContent.replace(/[^0-9]/g,'')):0;
+  if(amt&&(amt<Number(m.withdraw_min)||amt>Number(m.withdraw_max)))return stop('Amount must be between ₦'+Number(m.withdraw_min).toLocaleString()+' and ₦'+Number(m.withdraw_max).toLocaleString()+' for VIP '+m.level+'.');
+ },true);
+},900);
