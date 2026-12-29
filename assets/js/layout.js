@@ -34,3 +34,33 @@ nav.forEach(function(a,i){if(labels[i])a.innerHTML='<span class="nav-ico">'+labe
 }
 var n=0;var t=setInterval(function(){arrange();if(++n>12)clearInterval(t);},600);
 })();
+
+// Fix horizontal overflow on mobile
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ *{box-sizing:border-box!important}
+ html,body{overflow-x:hidden!important;max-width:100vw!important}
+ body{width:100%!important}
+ .dash,.dash-main,.panel,.stats,main,section{
+  max-width:100%!important;min-width:0!important}
+ .dash-main{width:100%!important;padding-left:12px!important;
+  padding-right:12px!important}
+ .panel{width:100%!important;overflow:hidden!important;
+  overflow-wrap:anywhere!important}
+ .panel div{max-width:100%!important;min-width:0!important}
+ img{max-width:100%!important}
+ table{display:block;overflow-x:auto;max-width:100%}
+ @media(max-width:768px){
+  aside{max-width:100vw!important;width:100%!important;
+   left:0!important;right:0!important}
+  aside a{flex:1 1 0!important;min-width:0!important;
+   padding-left:2px!important;padding-right:2px!important;
+   font-size:11px!important;text-align:center!important;
+   overflow:hidden!important}
+  aside a span{display:block;white-space:nowrap;
+   overflow:hidden;text-overflow:ellipsis}
+ }
+ `;
+ document.head.append(st);
+})();
