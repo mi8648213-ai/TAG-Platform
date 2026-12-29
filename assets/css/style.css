@@ -37,3 +37,41 @@ html{scroll-behavior:smooth}
 body[data-page="member"] #tagDW,body[data-page="member"] #tagReferralBox,
 body[data-page="member"] #tagHistory,body[data-page="member"] #tagExtra{scroll-margin-top:88px}
 body[data-page="member"]:has(#authGate) #tagManagerBtn{display:none!important}
+
+/* Member dashboard v2: like reference image */
+body[data-page="member"]{background:#eef2f8;font-family:Inter,system-ui,Arial,sans-serif}
+body[data-page="member"] .top{height:68px;background:linear-gradient(135deg,#0b1e3f,#12294f);padding:0 16px;box-shadow:0 8px 24px #0b1e3f33}
+body[data-page="member"] .brand b{font-size:17px;letter-spacing:.2px}
+body[data-page="member"] .brand small{font-size:11px}
+body[data-page="member"] .logo{width:42px;height:42px;border-radius:50%;background:#ffffff1f;border:1.5px solid #ffffff40;font-size:12px}
+body[data-page="member"] .icon-btn{position:relative;width:42px;height:42px;border-radius:50%;background:#ffffff1a;border:1px solid #ffffff2e;color:#fff;display:grid;place-items:center;cursor:pointer}
+body[data-page="member"] .icon-btn svg{width:20px;height:20px}
+body[data-page="member"] .icon-btn .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:#f5b301;border:2px solid #12294f}
+body[data-page="member"] .dashboard{max-width:520px;padding:16px 14px 8px}
+body[data-page="member"] .welcome{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,#0e2450,#173463);border-radius:20px;padding:20px;box-shadow:0 16px 34px #0e245040}
+body[data-page="member"] .welcome-icon{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:#ffffff1f;display:grid;place-items:center;color:#fff}
+body[data-page="member"] .welcome-icon svg{width:24px;height:24px}
+body[data-page="member"] .welcome h1{font-size:19px;margin:2px 0 5px;line-height:1.3}
+body[data-page="member"] .welcome p{font-size:13.5px;color:#c9d6ee}
+body[data-page="member"] .welcome-email{font-size:12px!important;opacity:.75;margin-top:4px!important}
+body[data-page="member"] .stats{grid-template-columns:repeat(3,1fr);gap:10px}
+body[data-page="member"] .stat-card{background:#fff;border-radius:18px;padding:16px 10px;text-align:center;box-shadow:0 8px 22px #17203314;border:1px solid #e6ecf5}
+body[data-page="member"] .stat-icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;margin:0 auto 9px}
+body[data-page="member"] .stat-icon svg{width:22px;height:22px}
+body[data-page="member"] .stat-icon.blue{background:#e3edff;color:#1d5fd1}
+body[data-page="member"] .stat-icon.gold{background:#fff3d6;color:#d9930d}
+body[data-page="member"] .stat-icon.green{background:#dcf5e7;color:#159a5c}
+body[data-page="member"] .stat-card small{font-size:12.5px;color:#5b6b82;margin:0 0 3px}
+body[data-page="member"] .stat-card strong{font-size:16.5px;color:#12294f;display:block}
+body[data-page="member"] .stat-card em{font-style:normal;font-size:11px;color:#93a2b8}
+body[data-page="member"] .panel{border-radius:20px;padding:20px;box-shadow:0 8px 22px #17203312;border:1px solid #e6ecf5}
+body[data-page="member"] .panel h2{font-size:17px;color:#12294f}
+body[data-page="member"] #tagExtra{display:flex;flex-direction:column;gap:14px}
+body[data-page="member"] .btn.primary{background:linear-gradient(135deg,#12315f,#1d4b8f);border:0;border-radius:14px;padding:14px 20px;font-weight:700;box-shadow:0 10px 22px #12315f33}
+body[data-page="member"] .btn{border-radius:14px;font-weight:600}
+body[data-page="member"] aside{padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #17203314}
+body[data-page="member"] aside a{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;padding:7px 4px;border-radius:14px}
+body[data-page="member"] aside a svg{width:22px;height:22px}
+body[data-page="member"] aside a.active{background:#e3edff;color:#12315f}
+body[data-page="member"] #tagManagerBtn{background:linear-gradient(135deg,#12315f,#1d4b8f)!important;color:#fff!important;padding:13px 20px!important;font-weight:700}
+body[data-page="member"] #profilePanel{scroll-margin-top:88px}
