@@ -93,3 +93,13 @@ body.auth-page .modal-box{border-radius:22px;padding:28px 24px}
 body.auth-page .modal-box h2{color:#12294f;margin-top:0}
 body.auth-page .modal-box input{border-radius:12px;background:#f6f8fb;padding:13px 14px}
 body.auth-page .modal-box .btn.primary{background:linear-gradient(135deg,#12315f,#1d4b8f);border:0;border-radius:14px;padding:14px;font-weight:700}
+
+/* Panel icons like reference image */
+body[data-page="member"] .panel h2{display:flex;align-items:center;gap:10px}
+body[data-page="member"] #tagReferralBox h2::before{content:"🔗";background:#e3edff;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:17px}
+body[data-page="member"] .panel:has(#tagClaim) h2::before{content:"🎁";background:#fff3d6;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:17px}
+body[data-page="member"] #tagDW h2::before{content:"💳";background:#dcf5e7;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:17px}
+body[data-page="member"] #tagHistory h2::before{content:"🧾";background:#e3edff;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:17px}
+body[data-page="member"] #tagRefLink{font-size:13px;color:#12315f;font-weight:600}
+body[data-page="member"] #tagCopyLink,body[data-page="member"] #tagShareLink{width:auto;display:inline-block;padding:12px 22px}
+body[data-page="member"] #tagShareLink{background:#eef3fb;border:1.5px solid #d5e1f2;color:#12315f;margin-left:8px}
