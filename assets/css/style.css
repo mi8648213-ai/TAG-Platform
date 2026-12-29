@@ -228,3 +228,12 @@ body[data-page="member"] .welcome h1{color:#10264d;font-size:16px}
 body[data-page="member"] .welcome .welcome-email{color:#5b6f92}
 body[data-page="member"] #tagAnnouncement{color:#fff}
 body[data-page="member"] #tagAnnouncement *{color:#eaf1fe}
+
+/* Modern tinted cards instead of plain white */
+body[data-page="member"]{background:linear-gradient(180deg,#dfe9fb 0%,#e9eefb 45%,#e3ecfb 100%)!important}
+body[data-page="member"] .stat-card{background:linear-gradient(160deg,#f2f6ff,#dde8fb)!important;border:1px solid #c9d9f6;box-shadow:0 10px 24px #123a7d1f}
+body[data-page="member"] .panel{background:linear-gradient(160deg,#f4f7ff,#e2ebfc)!important;border:1px solid #c9d9f6;box-shadow:0 10px 24px #123a7d1f}
+body[data-page="member"] .panel input,body[data-page="member"] #tagRefLink{background:#eef3fe!important;border:1px solid #c3d4f2}
+body[data-page="member"] .btn{background:#dbe7fb;border:1px solid #bcd0f2;color:#123a7d}
+body[data-page="member"] #tagShareLink{background:#dbe7fb;border-color:#bcd0f2;color:#123a7d}
+body[data-page="member"] aside{background:linear-gradient(180deg,#eef3fe,#dfe9fb)!important;border-top:1px solid #c9d9f6}
