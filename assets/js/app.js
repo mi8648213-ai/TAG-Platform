@@ -266,15 +266,25 @@ if(!document.getElementById('tagManagerBtn')){
   a.style='position:fixed;right:16px;bottom:16px;z-index:9999;background:#172033;color:#fff;padding:12px 16px;border-radius:999px;text-decoration:none;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.25)';
   document.body.append(a);
 }
+async function tagFillBankAccount(){
+  if(!supabase)return;
+  const {data}=await supabase.from('tag_bank_account').select('bank_name,account_name,account_number').eq('active',true).maybeSingle();
+  if(!data)return;
+  window.TAG_BANK_ACCOUNT=data.account_number;
+  document.querySelectorAll('[data-bank-name]').forEach(e=>e.textContent=data.bank_name);
+  document.querySelectorAll('[data-bank-number]').forEach(e=>e.textContent=data.account_number);
+  document.querySelectorAll('[data-bank-account-name]').forEach(e=>e.textContent=data.account_name);
+  document.querySelectorAll('[data-bank-initial]').forEach(e=>e.textContent=(data.bank_name||'B').trim().charAt(0).toUpperCase());
+}
 function tagDepositAccount(){
   const btn=document.getElementById('tagDeposit');
   if(!btn){setTimeout(tagDepositAccount,700);return;}
   if(document.getElementById('tagAccountBox'))return;
   const box=document.createElement('div');box.id='tagAccountBox';
   box.style='background:#f4f7fb;padding:14px;border-radius:10px;margin:10px 0';
-  box.innerHTML=`<b>Pay Deposit Directly To:</b><br>Bank: Moniepoint Microfinance<br>Account Number: <b>1088988092</b><br>Account Name: aliyu dauda dauda<br><button class="btn" id="tagCopyAccount" type="button">Copy Account Number</button><p>After payment, enter the amount and your payment reference / sender name below, then submit.</p>`;
+  box.innerHTML=`<b>Pay Deposit Directly To:</b><br>Bank: <span data-bank-name>Loading…</span><br>Account Number: <b data-bank-number>Loading…</b><br>Account Name: <span data-bank-account-name>Loading…</span><br><button class="btn" id="tagCopyAccount" type="button">Copy Account Number</button><p>After payment, enter the amount and your payment reference / sender name below, then submit.</p>`;
   btn.before(box);
-  document.getElementById('tagCopyAccount').onclick=()=>window.copyText('1088988092');
+  document.getElementById('tagCopyAccount').onclick=()=>window.copyText(window.TAG_BANK_ACCOUNT||'');tagFillBankAccount();
 }
 if(document.body.dataset.page==='member')tagDepositAccount();
 
@@ -333,8 +343,8 @@ setInterval(()=>{
   </div>
   <div id="tagDepBox" style="display:none">
     <div style="display:flex;align-items:center;gap:12px;background:#eef4ff;padding:14px;border-radius:12px">
-      <div style="width:48px;height:48px;border-radius:50%;background:#0057ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800">M</div>
-      <div><strong>Moniepoint</strong><br>1088988092<br>aliyu dauda dauda</div>
+      <div style="width:48px;height:48px;border-radius:50%;background:#0057ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800" data-bank-initial>B</div>
+      <div><strong data-bank-name>Loading…</strong><br><span data-bank-number>Loading…</span><br><span data-bank-account-name>Loading…</span></div>
     </div>
     <button class="btn" id="tagCopyAcct" style="margin:10px 0">Copy Account Number</button>
     <input id="tagDepAmount" type="number" min="100" placeholder="Amount e.g. 1000" style="width:100%;padding:12px;margin:6px 0">
@@ -355,7 +365,7 @@ setInterval(()=>{
   const dep=document.getElementById('tagDepBox'), wit=document.getElementById('tagWitBox');
   document.getElementById('tagTabDep').onclick=()=>{dep.style.display='block';wit.style.display='none';};
   document.getElementById('tagTabWit').onclick=()=>{wit.style.display='block';dep.style.display='none';};
-  document.getElementById('tagCopyAcct').onclick=()=>window.copyText('1088988092');
+  document.getElementById('tagCopyAcct').onclick=()=>window.copyText(window.TAG_BANK_ACCOUNT||'');tagFillBankAccount();
   document.getElementById('tagDeposit2').onclick=async()=>{
     const msg=document.getElementById('tagDepMsg');
     const amount=Number(document.getElementById('tagDepAmount').value);
