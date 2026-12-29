@@ -234,7 +234,7 @@ async function tagExtraDashboard(){
   const link=location.origin+location.pathname.replace(/dashboard\.html$/,'index.html')+'?ref='+encodeURIComponent(code);
   const today=tagDailyCodes[new Date().getDay()];
   const box=document.createElement('div');box.id='tagExtra';
-  box.innerHTML=`<div class="panel"><h2>My Referral Link</h2><p>Share this link. Unlimited people can create a TAG account with it.</p><input id="tagRefLink" readonly style="width:100%;padding:12px;margin:8px 0" value="${link}"><button class="btn primary" id="tagCopyLink">Copy Link</button> <button class="btn" id="tagShareLink">Share Link</button></div>
+  box.innerHTML=`<div class="panel" id="tagReferralBox"><h2>My Referral Link</h2><p>Share this link. Unlimited people can create a TAG account with it.</p><input id="tagRefLink" readonly style="width:100%;padding:12px;margin:8px 0" value="${link}"><button class="btn primary" id="tagCopyLink">Copy Link</button> <button class="btn" id="tagShareLink">Share Link</button></div>
   <div class="panel"><h2>Daily Programming Reward</h2><p>Today's ${today.lang} code:</p><pre style="white-space:pre-wrap;background:#172033;color:#fff;padding:14px;border-radius:10px"></pre><button class="btn primary" id="tagClaim">Claim Daily Reward</button><p id="tagClaimMsg"></p></div>
   <div class="panel"><h2>Deposit</h2><p>Enter amount and payment reference. Admin will confirm it before your wallet is credited.</p><input id="tagDepAmount" type="number" min="100" placeholder="Amount e.g. 1000" style="width:100%;padding:12px;margin:6px 0"><input id="tagDepRef" placeholder="Payment reference / sender name" style="width:100%;padding:12px;margin:6px 0"><button class="btn primary" id="tagDeposit">Submit Deposit</button><p id="tagDepMsg"></p></div>`;
   document.querySelector('.stats')?.after(box);
@@ -458,10 +458,12 @@ setInterval(async()=>{
 })();
 setInterval(async()=>{
   try{
+    if(document.body.dataset.page!=='member' || window.TAG_REF_DONE)return;
     const {data:{user}}=await supabase.auth.getUser();
     if(!user)return;
     const saved=localStorage.getItem('tag_ref');
     if(saved){await supabase.rpc('set_referrer',{p_code:saved});localStorage.removeItem('tag_ref');}
+    window.TAG_REF_DONE=!!document.getElementById('tagExtra');
     if(document.getElementById('tagReferralBox'))return;
     const heads=[...document.querySelectorAll('h1,h2,h3')];
     const anchor=heads.find(h=>/daily reward|reward/i.test(h.textContent));
