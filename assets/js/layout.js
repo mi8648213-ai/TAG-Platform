@@ -29,7 +29,7 @@ if(daily)daily.style.display='block';
 var h=dw.querySelector('h2');
 if(h&&h.textContent.indexOf('Deposit Funds')<0)h.textContent='Deposit Funds';
 var nav=document.querySelectorAll('aside a');
-var labels=[['🏠','Home'],['▦','Package'],['👥','Team'],['👤','Profile']];
+var labels=[['🏠','Home'],['▦','Package'],['👥','Team'],['💼','Business'],['🖼️','Flyer'],['👤','Profile']];
 nav.forEach(function(a,i){if(labels[i])a.innerHTML='<span class="nav-ico">'+labels[i][0]+'</span>'+labels[i][1];});
 }
 var n=0;var t=setInterval(function(){arrange();if(++n>12)clearInterval(t);},600);

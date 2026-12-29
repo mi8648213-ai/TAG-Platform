@@ -853,3 +853,150 @@ if(!window.TAG_TEAM_FIX){window.TAG_TEAM_FIX=1;
   }
  },true);
 }
+
+// TAG site images
+async function tagSiteImages(){
+ const {data}=await supabase.from('site_images')
+  .select('id,section,image_data').order('id');
+ return data||[];
+}
+setInterval(async()=>{
+ if(document.body.dataset.page!=='member')return;
+ if(document.getElementById('tagSlideshow'))return;
+ const stats=document.querySelector('.stats');
+ if(!stats)return;
+ const imgs=await tagSiteImages();
+ const show=imgs.filter(i=>i.section==='slideshow');
+ const box=document.createElement('div');
+ box.id='tagSlideshow';box.className='panel';
+ box.style.cssText='padding:0;overflow:hidden;border-radius:16px';
+ box.innerHTML=show.length
+  ?'<img style="width:100%;height:220px;object-fit:cover;display:block;transition:opacity .6s">'
+  :'<p style="padding:16px">TAG Platform</p>';
+ stats.after(box);
+ if(show.length){
+  const im=box.querySelector('img');let n=0;
+  im.src=show[0].image_data;
+  if(show.length>1)setInterval(()=>{
+   im.style.opacity=0;
+   setTimeout(()=>{n=(n+1)%show.length;
+    im.src=show[n].image_data;im.style.opacity=1;},600);
+  },3500);
+ }
+ window.TAG_IMGS=imgs;
+},900);
+setInterval(()=>{
+ if(!window.TAG_IMGS)return;
+ if(document.getElementById('tagBusiness'))return;
+ const main=document.querySelector('.dash-main');
+ if(!main)return;
+ [['tagBusiness','Business','business'],
+  ['tagFlyer','Flyer','flyer']].forEach(([id,title,sec])=>{
+  const list=window.TAG_IMGS.filter(i=>i.section===sec);
+  const panel=document.createElement('div');
+  panel.id=id;panel.className='panel';
+  panel.style.display='none';
+  panel.innerHTML='<h2>'+title+'</h2>'+(list.length
+   ?list.map(i=>'<img src="'+i.image_data+'" style="width:100%;border-radius:12px;margin:8px 0;display:block">').join('')
+   :'<p>No '+title.toLowerCase()+' pictures yet.</p>');
+  main.append(panel);
+ });
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('aside a');if(!a)return;
+  const href=a.getAttribute('href');
+  ['tagBusiness','tagFlyer'].forEach(id=>{
+   const el=document.getElementById(id);if(!el)return;
+   if(href==='#'+id){e.preventDefault();
+    el.style.display='block';
+    setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),50);
+   }else el.style.display='none';
+  });
+ },true);
+},900);
+setInterval(async()=>{
+ if(document.body.dataset.page!=='admin')return;
+ if(document.getElementById('tagImagesAdmin'))return;
+ const {data:isAdmin}=await supabase.rpc('is_tag_admin');
+ if(!isAdmin)return;
+ const main=document.querySelector('.dash-main');
+ if(!main)return;
+ const imgs=await tagSiteImages();
+ window.TAG_IMGS=imgs;
+ const box=document.createElement('div');
+ box.id='tagImagesAdmin';box.className='panel';
+ let html='<h2>Site Pictures</h2>';
+ html+='<p>Maximum 10 pictures per section.</p>';
+ [['slideshow','Slideshow (home)'],
+  ['business','Business'],
+  ['flyer','Flyer']].forEach(([sec,title])=>{
+  const list=imgs.filter(i=>i.section===sec);
+  html+='<div style="padding:12px;border:1px solid #d7e2f2;'
+   +'border-radius:12px;margin:8px 0">';
+  html+='<b>'+title+' ('+list.length+'/10)</b>';
+  html+='<div style="display:flex;flex-wrap:wrap;'
+   +'gap:8px;margin:8px 0">';
+  html+=list.map(i=>'<span style="position:relative">'
+   +'<img src="'+i.image_data+'" style="width:80px;'
+   +'height:80px;object-fit:cover;border-radius:8px">'
+   +'<button data-delimg="'+i.id+'" style="position:absolute;'
+   +'top:2px;right:2px;background:#c00;color:#fff;border:0;'
+   +'border-radius:50%;width:22px;height:22px">x</button>'
+   +'</span>').join('');
+  html+='</div>';
+  html+='<input type="file" accept="image/*" multiple '
+   +'data-up="'+sec+'">';
+  html+='<button class="btn primary" data-upbtn="'+sec
+   +'" style="width:100%;margin-top:8px">Upload '
+   +title+'</button></div>';
+ });
+ html+='<p id="tagImagesMsg"></p>';
+ box.innerHTML=html;
+ main.append(box);
+},900);
+setInterval(()=>{
+ const box=document.getElementById('tagImagesAdmin');
+ if(!box||box.dataset.bound)return;
+ box.dataset.bound='1';
+ const msg=()=>document.getElementById('tagImagesMsg');
+ box.querySelectorAll('button[data-delimg]')
+ .forEach(b=>b.onclick=async()=>{
+  if(!confirm('Delete this picture?'))return;
+  const {error}=await supabase.from('site_images')
+   .delete().eq('id',Number(b.dataset.delimg));
+  if(error)msg().textContent=error.message;
+  else location.reload();
+ });
+ box.querySelectorAll('button[data-upbtn]')
+ .forEach(b=>b.onclick=async()=>{
+  const sec=b.dataset.upbtn;
+  const files=[...box.querySelector(
+   '[data-up="'+sec+'"]').files];
+  if(!files.length){
+   msg().textContent='Choose pictures first.';return;}
+  const cur=(window.TAG_IMGS||[])
+   .filter(i=>i.section===sec).length;
+  if(cur+files.length>10){
+   msg().textContent='Maximum 10. You have '+cur
+    +', delete some first.';return;}
+  b.disabled=true;b.textContent='Uploading...';
+  for(const f of files){
+   const data=await new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+     const c=document.createElement('canvas');
+     const sc=Math.min(1,1000/img.width);
+     c.width=img.width*sc;c.height=img.height*sc;
+     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+     res(c.toDataURL('image/jpeg',0.75));
+    };
+    img.src=URL.createObjectURL(f);
+   });
+   const {error}=await supabase.from('site_images')
+    .insert({section:sec,image_data:data});
+   if(error){msg().textContent=error.message;
+    b.disabled=false;return;}
+  }
+  msg().textContent='Uploaded. Reloading...';
+  setTimeout(()=>location.reload(),800);
+ });
+},900);
