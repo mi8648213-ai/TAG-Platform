@@ -610,3 +610,132 @@ setInterval(()=>{
     document.body.appendChild(b);
   }
 })();
+
+// Dashboard Editor: admin-controlled member dashboard settings.
+async function tagApplyDashboardSettings(attempt){
+  attempt = attempt || 0;
+  if(document.body.dataset.page !== 'member' || !supabase) return;
+  if(!document.getElementById('tagExtra') && attempt < 20){
+    setTimeout(()=>tagApplyDashboardSettings(attempt+1), 700); return;
+  }
+  try{
+    const {data,error} = await supabase.from('tag_dashboard_settings')
+      .select('config').eq('id',1).single();
+    if(error || !data) return;
+    const c = data.config || {};
+    const panelOf = id => document.getElementById(id)?.closest('.panel');
+    const setPanel = (btnId,title,text,on,btnText)=>{
+      const p = panelOf(btnId); if(!p) return;
+      p.style.display = on === false ? 'none' : '';
+      if(title){ const h=p.querySelector('h2'); if(h) h.textContent=title; }
+      if(text){ const t=p.querySelector('p'); if(t) t.textContent=text; }
+      if(btnText){ const b=document.getElementById(btnId); if(b) b.textContent=btnText; }
+    };
+    setPanel('tagCopyLink', c.referral_title, c.referral_text, c.referral_on);
+    setPanel('tagClaim', c.daily_title, c.daily_text, c.daily_on, c.daily_button);
+    setPanel('tagDeposit', c.deposit_title, c.deposit_text, c.deposit_on, c.deposit_button);
+    let ann = document.getElementById('tagAnnouncement');
+    if(c.announcement_on && c.announcement){
+      if(!ann){
+        ann = document.createElement('div'); ann.id='tagAnnouncement';
+        ann.className='panel';
+        ann.style='margin:16px auto;max-width:1100px;font-weight:600';
+        document.querySelector('.stats')?.before(ann);
+      }
+      ann.textContent = c.announcement; ann.style.display='';
+    } else if(ann){ ann.style.display='none'; }
+    const mgr = document.getElementById('tagManagerBtn');
+    if(mgr){
+      mgr.style.display = c.manager_on === false ? 'none' : '';
+      if(c.manager_text) mgr.textContent = c.manager_text;
+      if(c.manager_link) mgr.href = c.manager_link;
+    }
+    if(c.primary_color){
+      let st = document.getElementById('tag-editor-css');
+      if(!st){ st=document.createElement('style'); st.id='tag-editor-css'; document.head.append(st); }
+      st.textContent = '.btn.primary{background:'+c.primary_color+' !important}.logo{background:'+c.primary_color+' !important}';
+    }
+  }catch(err){ console.warn('Dashboard settings:', err); }
+}
+tagApplyDashboardSettings();
+if(supabase){
+  try{
+    supabase.channel('tag-dashboard-settings')
+      .on('postgres_changes',{event:'*',schema:'public',table:'tag_dashboard_settings'},
+        ()=>tagApplyDashboardSettings())
+      .subscribe();
+  }catch(err){ console.warn('Dashboard settings live updates unavailable.', err); }
+}
+
+// Dashboard Editor form (admin page).
+async function tagInitDashboardEditor(){
+  const host = document.getElementById('codeManager');
+  if(!host || !supabase || document.getElementById('dashboardEditor')) return;
+  const panel = document.createElement('div');
+  panel.className='panel'; panel.id='dashboardEditor';
+  panel.innerHTML = `
+    <h2>Dashboard Editor</h2>
+    <p>Edit the member dashboard. Changes appear for members immediately.</p>
+    <form id="dashboardEditorForm">
+      <label>Announcement</label>
+      <textarea name="announcement" rows="2" maxlength="500" placeholder="Message shown at the top of member dashboard"></textarea>
+      <label><input type="checkbox" name="announcement_on"> Show announcement</label>
+      <label>Referral panel title</label>
+      <input name="referral_title" maxlength="80">
+      <label>Referral panel text</label>
+      <textarea name="referral_text" rows="2" maxlength="500"></textarea>
+      <label><input type="checkbox" name="referral_on"> Show referral panel</label>
+      <label>Daily panel title</label>
+      <input name="daily_title" maxlength="80">
+      <label>Daily panel text</label>
+      <textarea name="daily_text" rows="2" maxlength="500"></textarea>
+      <label>Daily button text</label>
+      <input name="daily_button" maxlength="40">
+      <label><input type="checkbox" name="daily_on"> Show daily panel</label>
+      <label>Deposit panel title</label>
+      <input name="deposit_title" maxlength="80">
+      <label>Deposit panel text</label>
+      <textarea name="deposit_text" rows="2" maxlength="500"></textarea>
+      <label>Deposit button text</label>
+      <input name="deposit_button" maxlength="40">
+      <label><input type="checkbox" name="deposit_on"> Show deposit panel</label>
+      <label>Manager button text</label>
+      <input name="manager_text" maxlength="40">
+      <label>Manager link</label>
+      <input name="manager_link" maxlength="300" placeholder="https://t.me/...">
+      <label><input type="checkbox" name="manager_on"> Show manager button</label>
+      <label>Primary color</label>
+      <input name="primary_color" type="color" value="#172033">
+      <button class="btn primary form-submit" type="submit">Save Dashboard Settings</button>
+    </form>
+    <p id="dashboardEditorStatus" class="form-note"></p>`;
+  host.before(panel);
+  const form = panel.querySelector('#dashboardEditorForm');
+  const status = panel.querySelector('#dashboardEditorStatus');
+  const defaults = {announcement_on:false,referral_on:true,daily_on:true,
+    deposit_on:true,manager_on:true};
+  try{
+    const {data} = await supabase.from('tag_dashboard_settings')
+      .select('config').eq('id',1).single();
+    const c = Object.assign({}, defaults, data?.config || {});
+    for(const [k,v] of Object.entries(c)){
+      const el = form.elements[k]; if(!el) continue;
+      if(el.type==='checkbox') el.checked = !!v; else el.value = v ?? '';
+    }
+  }catch(err){ status.textContent = 'Could not load settings: '+err.message; }
+  form.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const config = {};
+    for(const el of form.elements){
+      if(!el.name) continue;
+      config[el.name] = el.type==='checkbox' ? el.checked : el.value.trim();
+    }
+    const {data:{session}} = await supabase.auth.getSession();
+    const {error} = await supabase.from('tag_dashboard_settings').upsert(
+      {id:1, config, updated_at:new Date().toISOString(),
+       updated_by:session?.user?.id}, {onConflict:'id'});
+    status.textContent = error ? error.message
+      : 'Saved. Member dashboard updated.';
+  });
+}
+tagInitDashboardEditor();
