@@ -36,3 +36,4 @@ body[data-page="admin"]:has(#adminGate) .header-actions{display:none!important}
 html{scroll-behavior:smooth}
 body[data-page="member"] #tagDW,body[data-page="member"] #tagReferralBox,
 body[data-page="member"] #tagHistory,body[data-page="member"] #tagExtra{scroll-margin-top:88px}
+body[data-page="member"]:has(#authGate) #tagManagerBtn{display:none!important}
