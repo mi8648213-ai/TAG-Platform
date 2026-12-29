@@ -316,13 +316,24 @@ async function tagLevels(){
   const {data:isAdmin}=await supabase.rpc('is_tag_admin'); if(!isAdmin)return;
   const main=document.querySelector('.dash-main'); if(!main||document.getElementById('tagLevelsAdmin'))return;
   const box=document.createElement('div');box.id='tagLevelsAdmin';box.className='panel';
-  box.innerHTML='<h2>Reward Levels Control</h2><p>Open or close each level one by one. Closed levels show as Closed / Coming Soon to members.</p>'+levels.map(l=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0"><span><b>Level '+l.level+'</b> - '+money(l.price)+' = '+money(l.daily_reward)+'/day</span><span>'+(l.is_open?'Open':'Closed')+'</span><button class="btn '+(l.is_open?'':'primary')+'" data-lvl="'+l.level+'" data-open="'+l.is_open+'">'+(l.is_open?'Close':'Open')+' Level '+l.level+'</button></div>').join('')+'<p id="tagLevelsMsg"></p>';
+  box.innerHTML='<h2>Reward Levels Control</h2><p>Edit the price and daily reward of each level, then press Save. Open or close each level one by one.</p>'+levels.map(l=>'<div style="padding:12px;border:1px solid #d7e2f2;border-radius:12px;margin:8px 0"><b>Level '+l.level+'</b> <span>'+(l.is_open?'Open':'Closed')+'</span><label>Price (₦)</label><input type="number" min="0" step="100" value="'+l.price+'" data-price="'+l.level+'"><label>Daily Reward (₦)</label><input type="number" min="0" step="50" value="'+l.daily_reward+'" data-reward="'+l.level+'"><div style="display:flex;gap:10px;margin-top:10px"><button class="btn primary" data-save="'+l.level+'" style="flex:1">Save Level '+l.level+'</button><button class="btn '+(l.is_open?'':'primary')+'" data-lvl="'+l.level+'" data-open="'+l.is_open+'" style="flex:1">'+(l.is_open?'Close':'Open')+' Level '+l.level+'</button></div></div>').join('')+'<p id="tagLevelsMsg"></p>';
   main.append(box);
   box.querySelectorAll('button[data-lvl]').forEach(b=>b.onclick=async()=>{
    const open=b.dataset.open!=='true';
    const {error}=await supabase.from('reward_levels').update({is_open:open}).eq('level',Number(b.dataset.lvl));
    document.getElementById('tagLevelsMsg').textContent=error?error.message:('Level '+b.dataset.lvl+(open?' opened.':' closed.'));
    if(!error)setTimeout(()=>location.reload(),800);
+  });
+  box.querySelectorAll('button[data-save]').forEach(b=>b.onclick=async()=>{
+   const lvl=Number(b.dataset.save);
+   const price=Number(box.querySelector('[data-price="'+lvl+'"]').value);
+   const reward=Number(box.querySelector('[data-reward="'+lvl+'"]').value);
+   const msg=document.getElementById('tagLevelsMsg');
+   if(!(price>=0)||!(reward>=0)){msg.textContent='Enter valid amounts.';return;}
+   b.disabled=true;b.textContent='Saving...';
+   const {error}=await supabase.from('reward_levels').update({price:price,daily_reward:reward}).eq('level',lvl);
+   msg.textContent=error?error.message:('Level '+lvl+' saved: '+money(price)+' = '+money(reward)+'/day.');
+   if(!error)setTimeout(()=>location.reload(),900);else{b.disabled=false;b.textContent='Save Level '+lvl;}
   });
  }
 }
