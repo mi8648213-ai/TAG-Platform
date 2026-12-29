@@ -625,7 +625,7 @@ setInterval(()=>{
 async function tagApplyDashboardSettings(attempt){
   attempt = attempt || 0;
   if(document.body.dataset.page !== 'member' || !supabase) return;
-  if(!document.getElementById('tagExtra') && attempt < 20){
+  if((!document.getElementById('tagExtra') || !document.getElementById('tagDW')) && attempt < 20){
     setTimeout(()=>tagApplyDashboardSettings(attempt+1), 700); return;
   }
   try{
