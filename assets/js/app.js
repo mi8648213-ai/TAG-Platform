@@ -286,7 +286,7 @@ function tagDepositAccount(){
   btn.before(box);
   document.getElementById('tagCopyAccount').onclick=()=>window.copyText(window.TAG_BANK_ACCOUNT||'');tagFillBankAccount();
 }
-if(document.body.dataset.page==='member')tagDepositAccount();
+/* Deposit account is shown inside the Deposit & Withdraw panel. */
 
 // TAG reward levels: member view + admin open/close
 async function tagLevels(){
@@ -349,7 +349,7 @@ setInterval(()=>{
     <button class="btn" id="tagCopyAcct" style="margin:10px 0">Copy Account Number</button>
     <input id="tagDepAmount" type="number" min="100" placeholder="Amount e.g. 1000" style="width:100%;padding:12px;margin:6px 0">
     <input id="tagDepRef" placeholder="Payment reference / sender name" style="width:100%;padding:12px;margin:6px 0">
-    <button class="btn primary" id="tagDeposit2">Submit Deposit</button>
+    <button class="btn primary" id="tagDeposit">Submit Deposit</button>
     <p id="tagDepMsg"></p>
   </div>
   <div id="tagWitBox" style="display:none">
@@ -366,7 +366,7 @@ setInterval(()=>{
   document.getElementById('tagTabDep').onclick=()=>{dep.style.display='block';wit.style.display='none';};
   document.getElementById('tagTabWit').onclick=()=>{wit.style.display='block';dep.style.display='none';};
   document.getElementById('tagCopyAcct').onclick=()=>window.copyText(window.TAG_BANK_ACCOUNT||'');tagFillBankAccount();
-  document.getElementById('tagDeposit2').onclick=async()=>{
+  document.getElementById('tagDeposit').onclick=async()=>{
     const msg=document.getElementById('tagDepMsg');
     const amount=Number(document.getElementById('tagDepAmount').value);
     const reference=document.getElementById('tagDepRef').value.trim();
@@ -643,7 +643,7 @@ async function tagApplyDashboardSettings(attempt){
     };
     setPanel('tagCopyLink', c.referral_title, c.referral_text, c.referral_on);
     setPanel('tagClaim', c.daily_title, c.daily_text, c.daily_on, c.daily_button);
-    setPanel('tagDeposit', c.deposit_title, c.deposit_text, c.deposit_on, c.deposit_button);
+    setPanel('tagTabDep', null, null, c.deposit_on);
     let ann = document.getElementById('tagAnnouncement');
     if(c.announcement_on && c.announcement){
       if(!ann){
