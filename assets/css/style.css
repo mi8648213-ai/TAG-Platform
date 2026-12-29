@@ -191,3 +191,35 @@ body[data-page="member"] #tagReferralBox h2::before{background:#1d4b8f}
 body[data-page="member"] .panel:has(#tagClaim) h2::before{background:#5c430f}
 body[data-page="member"] #tagDW h2::before{background:#0f4a32}
 body[data-page="member"] #tagHistory h2::before{background:#1d4b8f}
+
+/* Layout like reference image: light cards under dark header */
+body[data-page="member"]{background:#edf2fa!important;color:#14264a}
+body[data-page="member"] .top{background:#081a3d!important;color:#fff;display:flex;align-items:center;gap:10px}
+body[data-page="member"] #tagBrand{display:flex;flex-direction:column;line-height:1.05;color:#fff}
+body[data-page="member"] #tagBrand strong{font-size:19px;letter-spacing:.5px}
+body[data-page="member"] #tagBrand small{font-size:11px;color:#bcd0f2}
+body[data-page="member"] #tagTopIcons{margin-left:auto;display:flex;gap:10px}
+body[data-page="member"] #tagTopIcons span{width:40px;height:40px;border-radius:50%;background:#ffffff1f;border:1px solid #ffffff30;display:grid;place-items:center;font-size:17px}
+body[data-page="member"] .welcome{display:none}
+body[data-page="member"] #tagAnnouncement{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a2450,#123a7d)!important;border:none;border-radius:22px;color:#fff;padding:20px}
+body[data-page="member"] .ann-badge{display:inline-block;background:#2b5aa8;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:1.2px}
+body[data-page="member"] #tagAnnouncement h2{color:#fff;font-size:27px;line-height:1.15;margin:12px 0 8px}
+body[data-page="member"] #tagAnnouncement p{color:#c9d9f6;margin:0}
+body[data-page="member"] .ann-coins{position:absolute;right:14px;bottom:12px;font-size:34px}
+body[data-page="member"] .stat-card{background:#fff!important;border:1px solid #e2eaf6;box-shadow:0 8px 20px #16305e14}
+body[data-page="member"] .stat-card small{color:#5b6f92}
+body[data-page="member"] .stat-card strong{color:#10264d}
+body[data-page="member"] .stat-card em{color:#1d9d68}
+body[data-page="member"] .panel{background:#fff!important;border:1px solid #e2eaf6;color:#14264a;box-shadow:0 8px 20px #16305e14;border-radius:20px}
+body[data-page="member"] .panel h2,body[data-page="member"] .panel h3{color:#10264d}
+body[data-page="member"] .panel p,body[data-page="member"] .panel div,body[data-page="member"] .panel span,body[data-page="member"] .panel small,body[data-page="member"] .panel li{color:#43597e}
+body[data-page="member"] .panel input{background:#f1f5fc!important;border:1px solid #d7e2f2;color:#10264d!important}
+body[data-page="member"] #tagRefLink{color:#10264d!important;background:#f1f5fc!important}
+body[data-page="member"] .btn{background:#eef3fc;border:1px solid #d7e2f2;color:#123a7d}
+body[data-page="member"] .btn.primary{background:linear-gradient(135deg,#0d2c5f,#123a7d)!important;color:#fff}
+body[data-page="member"] #tagShareLink{background:#eef3fc;border-color:#d7e2f2;color:#123a7d}
+body[data-page="member"] aside{background:#fff!important;border-top:1px solid #e2eaf6;box-shadow:0 -8px 24px #16305e1a}
+body[data-page="member"] aside a{color:#5b6f92;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
+body[data-page="member"] aside a.active{background:transparent;color:#123a7d;font-weight:800}
+body[data-page="member"] .nav-ico{font-size:19px;line-height:1}
+body[data-page="member"] #tagManagerBtn{background:#0d2c5f!important;color:#fff;border-radius:16px;bottom:92px!important}
