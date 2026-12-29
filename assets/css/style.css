@@ -31,3 +31,8 @@ body[data-page="member"] aside{position:fixed;left:0;right:0;bottom:0;z-index:10
 body[data-page="member"] aside a{font-size:11px;color:#7b8494;padding:6px 8px;border-radius:999px;text-align:center}
 body[data-page="member"] aside a.active{color:#172033;font-weight:800;background:#e9eef6}
 body[data-page="member"] #tagManagerBtn{bottom:92px!important;border-radius:999px!important;box-shadow:0 12px 26px #17203340}
+body[data-page="admin"]:has(#adminGate) aside,
+body[data-page="admin"]:has(#adminGate) .header-actions{display:none!important}
+html{scroll-behavior:smooth}
+body[data-page="member"] #tagDW,body[data-page="member"] #tagReferralBox,
+body[data-page="member"] #tagHistory,body[data-page="member"] #tagExtra{scroll-margin-top:88px}
