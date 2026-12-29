@@ -21,8 +21,10 @@ logo.after(b);}
 }
 if(!ann.querySelector('.ann-badge')){var bd=document.createElement('div');bd.className='ann-badge';bd.textContent='📣 ANNOUNCEMENT';ann.prepend(bd);}
 var order=[ann,stats,ref,daily,dw];
-order.forEach(function(el){if(el&&el.parentElement===main)main.appendChild(el);});
-if(daily&&daily.parentElement!==main)ref.after(daily);
+var mark=document.getElementById('tagOrderMark');
+if(!mark){mark=document.createElement('div');mark.id='tagOrderMark';mark.style.display='none';ann.before(mark);}
+var anchor=mark;
+order.forEach(function(el){if(el){anchor.after(el);anchor=el;}});
 if(daily)daily.style.display='block';
 var h=dw.querySelector('h2');
 if(h&&h.textContent.indexOf('Deposit Funds')<0)h.textContent='Deposit Funds';
