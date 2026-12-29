@@ -838,3 +838,18 @@ setInterval(()=>{
   else a.addEventListener('click',hide);
  });
 },900);
+
+// TAG Team fix: delegation so Team tap always shows referral box
+if(!window.TAG_TEAM_FIX){window.TAG_TEAM_FIX=1;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a'); if(!a)return;
+  const box=document.getElementById('tagReferralBox'); if(!box)return;
+  if(a.getAttribute('href')==='#tagReferralBox'||a.textContent.trim().includes('Team')){
+   e.preventDefault();
+   box.style.setProperty('display','block','important');
+   setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),50);
+  }else if(a.closest('aside')){
+   box.style.setProperty('display','none','important');
+  }
+ },true);
+}
