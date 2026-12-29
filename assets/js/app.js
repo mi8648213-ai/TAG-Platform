@@ -808,3 +808,20 @@ setInterval(async()=>{
   if(amt&&(amt<Number(m.withdraw_min)||amt>Number(m.withdraw_max)))return stop('Amount must be between ₦'+Number(m.withdraw_min).toLocaleString()+' and ₦'+Number(m.withdraw_max).toLocaleString()+' for VIP '+m.level+'.');
  },true);
 },900);
+
+// TAG Team: referral link + share + my members inside Team box
+setInterval(async()=>{
+ const box=document.getElementById('tagReferralBox');
+ if(!box||box.dataset.teamLoaded)return; box.dataset.teamLoaded='1';
+ const h=box.querySelector('h2'); if(h)h.textContent='My Team';
+ const share=document.createElement('button');share.className='btn';share.textContent='Share Referral Link';share.style.marginLeft='8px';
+ share.onclick=async()=>{const link=document.getElementById('tagRefLink').value;
+  if(navigator.share){try{await navigator.share({title:'TAG Platform',text:'Join TAG Platform with my referral link:',url:link});}catch(e){}}
+  else window.copyText(link);};
+ const copyBtn=document.getElementById('tagCopyRef'); if(copyBtn)copyBtn.after(share);
+ const list=document.createElement('div');list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members</h3><p>Loading...</p>';box.append(list);
+ const {data,error}=await supabase.rpc('my_team');
+ if(error){list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members</h3><p>'+error.message+'</p>';return;}
+ const cards=document.querySelectorAll('.stat-card strong'); if(cards[2])cards[2].textContent=data.length;
+ list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members ('+data.length+')</h3>'+(data.length?data.map(m=>'<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0"><span><b>'+(m.full_name||'Member')+'</b><br><small>'+(m.phone||'')+'</small></span><span>'+(m.referral_code||'')+'</span></div>').join(''):'<p>No team members yet. Share your referral link to invite people.</p>');
+},900);
