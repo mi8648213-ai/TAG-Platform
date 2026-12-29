@@ -825,3 +825,16 @@ setInterval(async()=>{
  const cards=document.querySelectorAll('.stat-card strong'); if(cards[2])cards[2].textContent=data.length;
  list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members ('+data.length+')</h3>'+(data.length?data.map(m=>'<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0"><span><b>'+(m.full_name||'Member')+'</b><br><small>'+(m.phone||'')+'</small></span><span>'+(m.referral_code||'')+'</span></div>').join(''):'<p>No team members yet. Share your referral link to invite people.</p>');
 },900);
+
+// TAG Team page: referral box hidden until Team icon is clicked
+setInterval(()=>{
+ const box=document.getElementById('tagReferralBox');
+ if(!box||box.dataset.teamPage)return; box.dataset.teamPage='1';
+ box.style.display='none';
+ const show=()=>{box.style.display='block';box.scrollIntoView({behavior:'smooth'});};
+ const hide=()=>{box.style.display='none';};
+ document.querySelectorAll('aside a').forEach(a=>{
+  if(a.getAttribute('href')==='#tagReferralBox')a.addEventListener('click',e=>{e.preventDefault();show();});
+  else a.addEventListener('click',hide);
+ });
+},900);
