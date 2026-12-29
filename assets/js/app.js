@@ -552,7 +552,7 @@ setInterval(()=>{
     data.forEach(p=>{
       const row=document.createElement('div');
       row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0';
-      row.innerHTML='<span><b>'+(p.full_name||'No name')+'</b> '+(p.phone||'')+'<br><small>'+p.role+'</small></span>';
+      const sp=document.createElement('span');const bb=document.createElement('b');bb.textContent=p.full_name||'No name';sp.append(bb,document.createTextNode(' '+(p.phone||'')),document.createElement('br'));const sm=document.createElement('small');sm.textContent=p.role;sp.appendChild(sm);row.appendChild(sp);
       if(p.role==='admin'){
         const b=document.createElement('button');
         b.className='btn'; b.textContent='Revoke';
@@ -574,7 +574,7 @@ setInterval(()=>{
     data.forEach(p=>{
       const row=document.createElement('div');
       row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0';
-      row.innerHTML='<span><b>'+(p.full_name||'No name')+'</b> '+(p.phone||'')+'<br><small>'+p.role+'</small></span>';
+      const sp=document.createElement('span');const bb=document.createElement('b');bb.textContent=p.full_name||'No name';sp.append(bb,document.createTextNode(' '+(p.phone||'')),document.createElement('br'));const sm=document.createElement('small');sm.textContent=p.role;sp.appendChild(sm);row.appendChild(sp);
       const b=document.createElement('button');
       b.className='btn';
       b.textContent=p.role==='member'?'Make Admin':'Already '+p.role;
