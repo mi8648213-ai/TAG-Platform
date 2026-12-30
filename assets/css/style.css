@@ -249,3 +249,8 @@ body[data-page="member"] aside{gap:2px;padding-left:4px;padding-right:4px}
 body[data-page="member"] aside a{flex:1 1 0;min-width:0;flex-direction:column!important;align-items:center;justify-content:center;gap:2px;padding:6px 1px;overflow:hidden}
 body[data-page="member"] aside a span{font-size:10px;white-space:nowrap}
 body[data-page="member"] #tagTasksIcon span:first-child{font-size:20px!important;line-height:1}
+
+/* TAG header fix: one brand only, no wrapping */
+header.top .brand{flex-shrink:0}
+header.top .brand b{white-space:nowrap}
+header.top .brand small{white-space:nowrap}

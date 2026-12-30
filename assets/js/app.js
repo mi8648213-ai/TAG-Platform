@@ -1452,3 +1452,9 @@ setInterval(async()=>{
  a.style.cssText='background:#172033;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap;text-decoration:none';
  host.prepend(a);
 },1000);
+
+// TAG remove duplicate brand/header v2
+setInterval(()=>{
+ document.querySelectorAll('header.top').forEach((e,i)=>{if(i>0)e.remove();});
+ document.querySelectorAll('header.top .brand').forEach((e,i)=>{if(i>0)e.remove();});
+},800);
