@@ -844,7 +844,9 @@ setInterval(async()=>{
  const {data,error}=await supabase.rpc('my_team');
  if(error){list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members</h3><p>'+error.message+'</p>';return;}
  const cards=document.querySelectorAll('.stat-card strong'); if(cards[2])cards[2].textContent=data.length;
- list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members ('+data.length+')</h3>'+(data.length?data.map(m=>'<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0"><span><b>'+(m.full_name||'Member')+'</b><br><small>'+(m.phone||'')+'</small></span><span>'+(m.referral_code||'')+'</span></div>').join(''):'<p>No team members yet. Share your referral link to invite people.</p>');
+ const vip=data.filter(m=>m.is_vip).length;
+ const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+ list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members ('+data.length+')</h3><p style="margin:0 0 10px">✅ VIP Active: <b>'+vip+'</b> &nbsp; ⏳ Registered: <b>'+(data.length-vip)+'</b></p>'+(data.length?data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#0b1e3f;color:#fff;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+(m.full_name||'Member')+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.joined_at)+'</small></span>'+(m.is_vip?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">✅ VIP Active</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">⏳ Registered</span>')+'</div>').join(''):'<p>No team members yet. Share your referral link to invite people.</p>');
 },900);
 
 // TAG Team page: referral box hidden until Team icon is clicked
