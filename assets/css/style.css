@@ -237,3 +237,6 @@ body[data-page="member"] .panel input,body[data-page="member"] #tagRefLink{backg
 body[data-page="member"] .btn{background:#dbe7fb;border:1px solid #bcd0f2;color:#123a7d}
 body[data-page="member"] #tagShareLink{background:#dbe7fb;border-color:#bcd0f2;color:#123a7d}
 body[data-page="member"] aside{background:linear-gradient(180deg,#eef3fe,#dfe9fb)!important;border-top:1px solid #c9d9f6}
+
+body[data-page="member"] aside a{animation:none!important;transition:none!important;opacity:1!important}
+body[data-page="member"]{padding-bottom:170px}
