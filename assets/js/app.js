@@ -1187,3 +1187,24 @@ setInterval(()=>{
   if(seen.has(el.id))el.remove();else seen.add(el.id);
  });
 },400);
+
+// TAG Registration Settings: admin fee + once/every
+async function tagRegSettings(){
+ if(document.body.dataset.page!=='admin')return;
+ const main=document.querySelector('.dash-main')||document.getElementById('adminContent');
+ if(!main||document.getElementById('tagRegBox'))return;
+ const {data}=await supabase.from('tag_registration_settings').select('*').eq('id',1).single();
+ const box=document.createElement('div');box.id='tagRegBox';box.className='panel';
+ box.innerHTML='<h2>Registration Settings</h2><p>Fee deducted from a deposit when admin approves it. Example: deposit 15000, fee 5000, wallet gets 10000. VIP level uses the full deposit.</p><label>Registration Fee (NGN)</label><input type="number" id="tagRegFee" min="0" step="100" value="'+(data?.fee??5000)+'"><label>Deduct</label><select id="tagRegMode" style="width:100%;padding:10px"><option value="once">Once - first approved deposit only</option><option value="every">Every deposit</option></select><button class="btn primary" id="tagRegSave" style="width:100%;margin-top:10px">Save Registration Settings</button><p id="tagRegMsg"></p>';
+ main.prepend(box);
+ box.querySelector('#tagRegMode').value=data?.mode||'once';
+ box.querySelector('#tagRegSave').onclick=async()=>{
+  const fee=Number(box.querySelector('#tagRegFee').value);
+  const mode=box.querySelector('#tagRegMode').value;
+  const msg=box.querySelector('#tagRegMsg');
+  if(!(fee>=0)){msg.textContent='Enter a valid fee.';return;}
+  const {error}=await supabase.from('tag_registration_settings').upsert({id:1,fee:fee,mode:mode,updated_at:new Date().toISOString()});
+  msg.textContent=error?error.message:('Saved: fee NGN '+fee.toLocaleString()+', deduct '+(mode==='once'?'once only.':'on every deposit.'));
+ };
+}
+setTimeout(tagRegSettings,800);
