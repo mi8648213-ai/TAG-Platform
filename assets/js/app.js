@@ -1258,9 +1258,9 @@ document.addEventListener('click',async e=>{
  const {data}=await supabase.from('tag_package_image').select('image_url').eq('id',1).single();
  document.getElementById('tagPkgView')?.remove();
  const view=document.createElement('div');view.id='tagPkgView';
- view.style='position:fixed;inset:0;background:#000;z-index:99999;display:flex;align-items:center;justify-content:center';
+ view.style='position:fixed;left:0;right:0;bottom:0;height:55vh;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35);z-index:99999;display:flex;align-items:center;justify-content:center;overflow:hidden';
  view.innerHTML=(data?.image_url?'<img src="'+data.image_url+'" style="max-width:100%;max-height:100%;object-fit:contain">':'')+'<button id="tagPkgClose2" style="position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;font-size:22px;background:#fff">×</button>';
- document.body.appendChild(view);
+ document.body.appendChild(view);view.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'});
  view.querySelector('#tagPkgClose2').onclick=()=>view.remove();
 },true);
 setInterval(()=>{if(document.body.dataset.page!=='admin')document.querySelector('aside a[href="#tagDW"] span')?.remove();},1000);
