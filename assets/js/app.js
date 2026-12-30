@@ -617,20 +617,26 @@ setInterval(()=>{
     document.body.appendChild(o);
     return;
   }
-  if(isSuper){
+  if(isSuper&&document.body.dataset.page==='admin'){
+    const host=document.querySelector('.dash-main');
+    if(!host||document.getElementById('tagLockBtn'))return;
+    const wrap=document.createElement('div');
+    wrap.className='panel';wrap.id='tagLockPanel';
+    wrap.innerHTML='<h2>Platform Lock</h2><p>Status: <strong>'+(lock.locked?'LOCKED - only you can enter':'OPEN - everyone can enter')+'</strong></p>';
     const b=document.createElement('button');
-    b.className='btn';
-    b.style.cssText='position:fixed;bottom:16px;right:16px;z-index:99998';
-    b.textContent=lock.locked?'Unlock Platform':'Lock Platform';
+    b.className='btn '+(lock.locked?'primary':'');
+    b.id='tagLockBtn';
+    b.style.cssText='width:100%;padding:16px;font-size:18px;font-weight:800';
+    b.textContent=lock.locked?'UNLOCK PLATFORM':'LOCK PLATFORM';
     b.onclick=async()=>{
       const msg=lock.locked?'Unlock the platform for everyone?':'Lock the platform? Nobody except you will be able to enter.';
       if(!confirm(msg))return;
       b.disabled=true;
       const {error}=await supabase.from('tag_platform_lock').update({locked:!lock.locked,updated_at:new Date().toISOString()}).eq('id',1);
       if(error){alert(error.message);b.disabled=false;}
-      else{b.parentElement.remove();msg().textContent='Picture removed.';}
+      else{b.textContent='Done. Reloading...';setTimeout(()=>location.reload(),600);}
     };
-    document.body.appendChild(b);
+    wrap.appendChild(b);host.prepend(wrap);
   }
 })();
 
@@ -969,7 +975,7 @@ setInterval(()=>{
   const {error}=await supabase.from('site_images')
    .delete().eq('id',Number(b.dataset.delimg));
   if(error)msg().textContent=error.message;
-  else{b.parentElement.remove();msg().textContent='Picture removed.';}
+  else{b.textContent='Done. Reloading...';setTimeout(()=>location.reload(),600);}
  });
  window.TAG_QUEUE=window.TAG_QUEUE||{};
  box.querySelectorAll('input[data-up]').forEach(inp=>inp.onchange=async()=>{const sec=inp.dataset.up;window.TAG_QUEUE[sec]=window.TAG_QUEUE[sec]||[];msg().textContent='Reading picture...';for(const f of [...inp.files]){const data=await new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,720/img.width);c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.6));};img.onerror=()=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f);};img.src=URL.createObjectURL(f);});if(data)window.TAG_QUEUE[sec].push(data);}inp.value='';msg().textContent=window.TAG_QUEUE[sec].length+' picture(s) ready. Add more or tap Upload.';});
@@ -1087,7 +1093,7 @@ setInterval(()=>{
   const {error}=await supabase
    .from('daily_withdraw_settings').delete().eq('id',1);
   if(error)msg.textContent=error.message;
-  else{b.parentElement.remove();msg().textContent='Picture removed.';}
+  else{b.textContent='Done. Reloading...';setTimeout(()=>location.reload(),600);}
  };
 },900);
 setInterval(async()=>{
