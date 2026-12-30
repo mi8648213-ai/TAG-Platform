@@ -1383,7 +1383,7 @@ function tagTasksMember(){
   const claimed=new Set((claims||[]).map(c=>c.task_id));
   const mine=(tasks||[]).filter(t=>!claimed.has(t.id));
   if(!mine.length){
-   body.innerHTML='<div style="text-align:center;padding:24px 8px"><div style="font-size:52px">🎁</div><h2>Sabbin tasks na zuwa!</h2><p>Ka kasance a shirye, akwai tasks masu kayatarwa da za su zo nan ba da dadewa ba. Kada ka bari a bar ka a baya!</p></div>';
+   body.innerHTML='<div style="text-align:center;padding:24px 8px"><div style="font-size:52px">🎁</div><h2>New tasks are coming!</h2><p>Get ready, exciting tasks are coming very soon. Do not be left behind!</p></div>';
    return;
   }
   const now=new Date();
@@ -1395,7 +1395,7 @@ function tagTasksMember(){
    +'<br><small>'+fmt(t.claim_start)+' to '+fmt(t.claim_end)+'</small></div>').join('');
   if(!open.length){
    const next=mine.filter(t=>t.claim_start&&new Date(t.claim_start)>now).sort((a,b)=>new Date(a.claim_start)-new Date(b.claim_start))[0];
-   body.innerHTML='<h2>Tasks</h2>'+list+'<p style="text-align:center">⏰ Claiming zai bude '+(next?fmt(next.claim_start):'nan ba da dadewa ba')+'. Ka kasance a shirye!</p>';
+   body.innerHTML='<h2>Tasks</h2>'+list+'<p style="text-align:center">⏰ Claiming opens '+(next?fmt(next.claim_start):'very soon')+'. Get ready!</p>';
    return;
   }
   const total=open.reduce((s,t)=>s+Number(t.reward||0),0);
