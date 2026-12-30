@@ -302,8 +302,15 @@ async function tagLevels(){
   const total=(deps||[]).reduce((s,d)=>s+Number(d.amount),0);
   const mine=[...levels].reverse().find(l=>l.is_open&&l.price<=total);
   const box=document.createElement('div');box.id='tagLevelsBox';box.className='panel';
-  box.innerHTML='<h2>VIP Levels</h2><p>Your approved deposit: <b>'+money(total)+'</b>'+(mine?' | Your VIP Level: <b>VIP '+mine.level+'</b> | Daily Reward: <b>'+money(mine.daily_reward)+'</b>':' | You have no VIP level yet. VIP 1 starts at '+money(15000)+'.')+'</p>'+levels.map(l=>'<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0;'+(mine&&mine.level===l.level?'background:#e8f7ee;font-weight:700':'')+'"><span>VIP '+l.level+' - '+money(l.price)+'</span><span>'+money(l.daily_reward)+' / day</span><span>'+(l.is_open?(mine&&mine.level===l.level?'Your VIP Level':'Open'):'Closed / Coming Soon')+'</span></div>').join('');
+  box.innerHTML='<h2>VIP Levels</h2><p>Your approved deposit: <b>'+money(total)+'</b>'+(mine?' | Your VIP Level: <b>VIP '+mine.level+'</b> | Daily Reward: <b>'+money(mine.daily_reward)+'</b>':' | You have no VIP level yet. VIP 1 starts at '+money(15000)+'.')+'</p>'+levels.map(l=>'<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0;'+(mine&&mine.level===l.level?'background:#e8f7ee;font-weight:700':'')+'"><span>VIP '+l.level+' - '+money(l.price)+'</span><span>'+money(l.daily_reward)+' / day</span><span>'+(l.is_open?(mine&&mine.level===l.level?'Your VIP Level':(l.price>total?'<button class="btn primary" data-upgrade="'+l.level+'" data-amount="'+(l.price-total)+'">Upgrade +'+money(l.price-total)+'</button>':'Open')):'Closed / Coming Soon')+'</span></div>').join('');
   btn.closest('.panel').before(box);
+  box.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{
+   const amt=document.getElementById('tagDepAmount'),ref=document.getElementById('tagDepRef'),dep=document.getElementById('tagDeposit');
+   if(amt)amt.value=b.dataset.amount;
+   if(ref)ref.value='Upgrade to VIP '+b.dataset.upgrade+' - ';
+   if(dep)dep.closest('.panel').scrollIntoView({behavior:'smooth'});
+   setTimeout(()=>ref&&ref.focus(),600);
+  });
   if(mine){btn.textContent='Claim '+money(mine.daily_reward)+' (Level '+mine.level+')';}
   else{btn.textContent='Claim Daily Reward';}
   btn.onclick=async()=>{
