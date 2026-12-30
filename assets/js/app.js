@@ -440,9 +440,9 @@ setInterval(async()=>{
   const list=document.getElementById('tagAdminDepList');
   const {data,error}=await supabase.rpc('admin_deposit_list');
   if(error){list.textContent='Could not load: '+error.message;return;}
-  if(!data.length){list.textContent='No deposits yet.';return;}
+  if(!data.filter(d=>d.status!=='rejected').length){list.textContent='No deposits yet.';return;}
   list.innerHTML='';
-  data.forEach(d=>{
+  data.filter(d=>d.status!=='rejected').forEach(d=>{
     const row=document.createElement('div');
     row.style.cssText='border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0';
     row.innerHTML='<strong></strong><br>Amount: NGN '+Number(d.amount).toLocaleString()+'<br>VIP Level: '+(d.vip_level>0?'VIP '+d.vip_level:'No VIP')+'<br>Total deposit: NGN '+Number(d.total_deposit||0).toLocaleString()+'<br>Status: '+d.status+'<br><small></small> ';
@@ -506,9 +506,9 @@ setInterval(async()=>{
   const list=document.getElementById('tagAdminWitList');
   const {data,error}=await supabase.rpc('admin_withdrawal_list');
   if(error){list.textContent='Could not load: '+error.message;return;}
-  if(!data.length){list.textContent='No withdrawal requests yet.';return;}
+  if(!data.filter(w=>w.status!=='rejected').length){list.textContent='No withdrawal requests yet.';return;}
   list.innerHTML='';
-  data.forEach(w=>{
+  data.filter(w=>w.status!=='rejected').forEach(w=>{
     const row=document.createElement('div');
     row.style.cssText='border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0';
     row.innerHTML='<strong></strong><br>Amount: NGN '+Number(w.amount).toLocaleString()+'<br>Bank: <span class="b"></span><br>Account number: <span class="n"></span><br>Account name: <span class="a"></span><br>Status: '+w.status+'<br>';
@@ -541,9 +541,9 @@ setInterval(async()=>{
   dw.after(panel);
   const depBox=document.getElementById('tagHistDep');
   const witBox=document.getElementById('tagHistWit');
-  const {data:deps,error:de}=await supabase.from('deposit_requests').select('amount,reference,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+  const {data:deps,error:de}=await supabase.from('deposit_requests').select('amount,reference,status,created_at').eq('user_id',user.id).neq('status','rejected').order('created_at',{ascending:false}).limit(20);
   depBox.innerHTML=de?('Could not load: '+de.message):(!deps.length?'No deposits yet.':deps.map(d=>'<div style="display:flex;justify-content:space-between;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0"><span>NGN '+Number(d.amount).toLocaleString()+'</span><span>'+new Date(d.created_at).toLocaleDateString()+'</span><b>'+d.status+'</b></div>').join(''));
-  const {data:wits,error:we}=await supabase.from('withdrawal_requests').select('amount,bank_name,account_number,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+  const {data:wits,error:we}=await supabase.from('withdrawal_requests').select('amount,bank_name,account_number,status,created_at').eq('user_id',user.id).neq('status','rejected').order('created_at',{ascending:false}).limit(20);
   witBox.innerHTML=we?('Could not load: '+we.message):(!wits.length?'No withdrawals yet.':wits.map(w=>'<div style="display:flex;justify-content:space-between;padding:8px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0"><span>NGN '+Number(w.amount).toLocaleString()+'</span><span>'+new Date(w.created_at).toLocaleDateString()+'</span><b>'+w.status+'</b></div>').join(''));
 },700);
 
@@ -575,7 +575,7 @@ setInterval(()=>{
   }
   loadAdmins();
   document.getElementById('tagAdminBtn').onclick=async()=>{
-    const q=document.getElementById('tagAdminQ').value.trim();
+    const q=document.getElementById('tagAdminQ').value.replace(/[,()%]/g,' ').trim();
     const out=document.getElementById('tagAdminResults');
     if(q.length<3){out.textContent='Type at least 3 characters.';return;}
     out.textContent='Searching...';
@@ -1458,3 +1458,6 @@ setInterval(()=>{
  document.querySelectorAll('header.top').forEach((e,i)=>{if(i>0)e.remove();});
  document.querySelectorAll('header.top .brand').forEach((e,i)=>{if(i>0)e.remove();});
 },800);
+
+// TAG keep only Super Admin link v2
+setInterval(()=>{document.getElementById('tagSuperAdminLink')?.remove();},500);
