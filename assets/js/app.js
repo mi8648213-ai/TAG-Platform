@@ -1099,7 +1099,8 @@ setInterval(async()=>{
  const {data:row}=await supabase
   .from('daily_withdraw_settings')
   .select('*').eq('id',1).maybeSingle();
- if(!row)return;
+ if(!row){wit.dataset.dwChecked='';return;}
+ wit.innerHTML='';
  const sec=document.createElement('div');
  sec.id='tagDailyWit';
  sec.style.cssText='margin-top:16px;padding:14px;'
