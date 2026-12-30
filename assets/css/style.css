@@ -242,3 +242,6 @@ body[data-page="member"] aside a{animation:none!important;transition:none!import
 body[data-page="member"]{padding-bottom:170px}
 
 body[data-page="member"] aside a svg{width:22px;height:22px;display:block;flex:none}
+
+body[data-page="member"] aside{bottom:64px!important}
+body[data-page="member"]{padding-bottom:200px}
