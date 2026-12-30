@@ -1264,3 +1264,31 @@ document.addEventListener('click',async e=>{
  view.querySelector('#tagPkgClose2').onclick=()=>view.remove();
 },true);
 setInterval(()=>{if(document.body.dataset.page!=='admin')document.querySelector('aside a[href="#tagDW"] span')?.remove();},1000);
+
+// TAG Admin members lists: deposited members + all joined members
+function tagAdminMembers(){
+ if(document.body.dataset.page!=='admin')return;
+ const main=document.querySelector('.dash-main')||document.getElementById('adminContent');
+ if(!main||document.getElementById('tagMembersBox'))return;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=v=>'₦'+Number(v||0).toLocaleString();
+ const box=document.createElement('div');box.id='tagMembersBox';box.className='panel';
+ box.innerHTML='<h2>Members</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn primary" id="tagDepBtn">💰<br>Deposit Members</button><button class="btn primary" id="tagJoinBtn">👥<br>Joined Members</button></div><div id="tagMembersList" style="margin-top:12px"></div>';
+ main.prepend(box);
+ async function show(type){
+  const list=box.querySelector('#tagMembersList');
+  list.innerHTML='<p>Loading...</p>';
+  let q=supabase.from('profiles').select('*').order('created_at',{ascending:false});
+  if(type==='deposit')q=q.gt('total_deposit',0);
+  const {data,error}=await q;
+  if(error){list.innerHTML='<p>'+esc(error.message)+'</p>';return;}
+  if(!data||!data.length){list.innerHTML='<p>No members yet.</p>';return;}
+  list.innerHTML='<h3>'+(type==='deposit'?'Deposit Members':'Joined Members')+' ('+data.length+')</h3>'+data.map(m=>{
+   const details=Object.entries(m).filter(([k])=>k!=='id').map(([k,v])=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eee"><span>'+esc(k)+'</span><b style="text-align:right;word-break:break-all">'+esc(v)+'</b></div>').join('');
+   return '<details style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:8px 0"><summary style="cursor:pointer"><b>'+esc(m.full_name||m.name||m.email||'Member')+'</b><br><small>Wallet: '+money(m.wallet_balance)+' | Deposit: '+money(m.total_deposit)+'</small></summary><div style="margin-top:10px">'+details+'</div></details>';
+  }).join('');
+ }
+ box.querySelector('#tagDepBtn').onclick=()=>show('deposit');
+ box.querySelector('#tagJoinBtn').onclick=()=>show('joined');
+}
+setTimeout(tagAdminMembers,1000);
