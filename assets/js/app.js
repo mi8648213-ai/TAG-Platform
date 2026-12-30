@@ -924,7 +924,7 @@ setInterval(async()=>{
  window.TAG_IMGS=imgs;
  const box=document.createElement('div');
  box.id='tagImagesAdmin';box.className='panel';
- let html='<h2>Site Pictures v111</h2><p id="tagImagesMsg" style="font-weight:700;color:#c00"></p>';
+ let html='<h2>Site Pictures v112</h2><p id="tagImagesMsg" style="font-weight:700;color:#c00"></p>';
  html+='<p>Maximum 10 pictures per section.</p>';
  [['slideshow','Slideshow (home)'],
   ['business','Business'],
@@ -989,13 +989,14 @@ setInterval(()=>{
      URL.revokeObjectURL(img.src);
      res(c.toDataURL('image/jpeg',0.6));
     };
-    img.onerror=()=>res(null);
+    img.onerror=()=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f);};
     img.src=URL.createObjectURL(f);
    });
    done++;b.textContent='Uploading '+done+'/'+files.length+'...';
    return data?{section:sec,image_data:data}:null;
   }));
   const valid=rows.filter(Boolean);
+  if(!valid.length){alert('Could not read that picture. Try a JPG or PNG.');b.disabled=false;b.textContent='Upload again';return;}
   if(valid.length){
    const {error}=await supabase.from('site_images').insert(valid);
    if(error){msg().textContent=error.message;alert('Upload error: '+error.message);b.disabled=false;b.textContent='Upload again';return;}
