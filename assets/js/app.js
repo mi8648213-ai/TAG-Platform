@@ -1172,3 +1172,11 @@ setInterval(()=>{
    :'Daily Withdraw submitted. Status: pending.';
  };
 },900);
+
+// TAG dedupe: remove duplicated panels (keep first)
+setInterval(()=>{
+ const seen=new Set();
+ document.querySelectorAll('[id]').forEach(el=>{
+  if(seen.has(el.id))el.remove();else seen.add(el.id);
+ });
+},400);
