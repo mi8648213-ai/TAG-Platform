@@ -924,7 +924,7 @@ setInterval(async()=>{
  window.TAG_IMGS=imgs;
  const box=document.createElement('div');
  box.id='tagImagesAdmin';box.className='panel';
- let html='<h2>Site Pictures</h2>';
+ let html='<h2>Site Pictures v111</h2><p id="tagImagesMsg" style="font-weight:700;color:#c00"></p>';
  html+='<p>Maximum 10 pictures per section.</p>';
  [['slideshow','Slideshow (home)'],
   ['business','Business'],
@@ -938,7 +938,7 @@ setInterval(async()=>{
   html+=list.map(i=>'<span style="display:inline-block;width:80px;vertical-align:top">'
    +'<img src="'+i.image_data+'" style="width:80px;'
    +'height:80px;object-fit:cover;border-radius:8px">'
-   +'<button data-delimg="'+i.id+'" style="width:80px;margin-top:4px;background:#c00;color:#fff;border:0;border-radius:8px;padding:7px 0;font-weight:700">Remove</button>'
+   +'<button data-delimg="'+i.id+'" style="display:block;width:80px;margin-top:4px;background:#c00;color:#fff;border:0;border-radius:8px;padding:7px 0;font-weight:700">Remove</button>'
    +'</span>').join('');
   html+='</div>';
   html+='<input type="file" accept="image/*" multiple '
@@ -947,7 +947,6 @@ setInterval(async()=>{
    +'" style="width:100%;margin-top:8px">Upload '
    +title+'</button></div>';
  });
- html+='<p id="tagImagesMsg"></p>';
  box.innerHTML=html;
  main.append(box);
 },900);
@@ -999,7 +998,7 @@ setInterval(()=>{
   const valid=rows.filter(Boolean);
   if(valid.length){
    const {error}=await supabase.from('site_images').insert(valid);
-   if(error){msg().textContent=error.message;b.disabled=false;b.textContent='Upload again';return;}
+   if(error){msg().textContent=error.message;alert('Upload error: '+error.message);b.disabled=false;b.textContent='Upload again';return;}
   }
   if(window.TAG_QUEUE)window.TAG_QUEUE[sec]=[];
   msg().textContent='Uploaded. Reloading...';
