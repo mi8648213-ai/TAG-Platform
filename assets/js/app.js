@@ -1435,3 +1435,20 @@ setInterval(()=>{
  a.style.cssText='padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap';
  host.prepend(a);
 })();
+
+// TAG Super Admin header link v2 (retry)
+setInterval(async()=>{
+ if(document.getElementById('tagSuperAdminLink2')||!supabase)return;
+ const host=document.querySelector('.header-actions');
+ if(!host)return;
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session)return;
+ const {data:profile}=await supabase.from('profiles').select('role').eq('id',session.user.id).single();
+ if(!['super_admin','admin'].includes(profile?.role))return;
+ if(document.getElementById('tagSuperAdminLink2'))return;
+ const a=document.createElement('a');
+ a.id='tagSuperAdminLink2';a.href='admin.html';
+ a.textContent=profile.role==='super_admin'?'Super Admin':'Admin';
+ a.style.cssText='background:#172033;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap;text-decoration:none';
+ host.prepend(a);
+},1000);
