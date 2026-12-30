@@ -943,7 +943,7 @@ setInterval(async()=>{
    +'border-radius:50%;width:22px;height:22px">x</button>'
    +'</span>').join('');
   html+='</div>';
-  html+='<input type="file" accept="image/*" multiple '
+  html+='<input type="file" accept="image/jpeg,image/png,image/webp" multiple '
    +'data-up="'+sec+'">';
   html+='<button class="btn primary" data-upbtn="'+sec
    +'" style="width:100%;margin-top:8px">Upload '
@@ -966,6 +966,7 @@ setInterval(()=>{
   if(error)msg().textContent=error.message;
   else location.reload();
  });
+ box.querySelectorAll('input[data-up]').forEach(inp=>inp.onchange=()=>{msg().textContent=inp.files.length?inp.files.length+' picture(s) selected. Now tap Upload.':'';});
  box.querySelectorAll('button[data-upbtn]')
  .forEach(b=>b.onclick=async()=>{
   const sec=b.dataset.upbtn;
@@ -978,23 +979,29 @@ setInterval(()=>{
   if(cur+files.length>10){
    msg().textContent='Maximum 10. You have '+cur
     +', delete some first.';return;}
-  b.disabled=true;b.textContent='Uploading...';
-  for(const f of files){
+  b.disabled=true;
+  let done=0;
+  const rows=await Promise.all(files.map(async f=>{
    const data=await new Promise(res=>{
     const img=new Image();
     img.onload=()=>{
      const c=document.createElement('canvas');
-     const sc=Math.min(1,1000/img.width);
-     c.width=img.width*sc;c.height=img.height*sc;
+     const sc=Math.min(1,720/img.width);
+     c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-     res(c.toDataURL('image/jpeg',0.75));
+     URL.revokeObjectURL(img.src);
+     res(c.toDataURL('image/jpeg',0.6));
     };
+    img.onerror=()=>res(null);
     img.src=URL.createObjectURL(f);
    });
-   const {error}=await supabase.from('site_images')
-    .insert({section:sec,image_data:data});
-   if(error){msg().textContent=error.message;
-    b.disabled=false;return;}
+   done++;b.textContent='Uploading '+done+'/'+files.length+'...';
+   return data?{section:sec,image_data:data}:null;
+  }));
+  const valid=rows.filter(Boolean);
+  if(valid.length){
+   const {error}=await supabase.from('site_images').insert(valid);
+   if(error){msg().textContent=error.message;b.disabled=false;b.textContent='Upload again';return;}
   }
   msg().textContent='Uploaded. Reloading...';
   setTimeout(()=>location.reload(),800);
