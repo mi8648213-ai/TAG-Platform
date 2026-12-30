@@ -254,3 +254,8 @@ body[data-page="member"] #tagTasksIcon span:first-child{font-size:20px!important
 header.top .brand{flex-shrink:0}
 header.top .brand b{white-space:nowrap}
 header.top .brand small{white-space:nowrap}
+
+/* TAG stable member icons: no blinking, labels always visible */
+body[data-page="member"] aside a,body[data-page="member"] aside a *{animation:none!important;transition:none!important;opacity:1!important;visibility:visible!important}
+body[data-page="member"] aside a span{display:block!important}
+#tagManagerBtn{display:none!important}
