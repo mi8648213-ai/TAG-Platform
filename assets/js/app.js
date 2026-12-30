@@ -935,15 +935,13 @@ setInterval(async()=>{
   html+='<b>'+title+' ('+list.length+'/10)</b>';
   html+='<div style="display:flex;flex-wrap:wrap;'
    +'gap:8px;margin:8px 0">';
-  html+=list.map(i=>'<span style="position:relative">'
+  html+=list.map(i=>'<span style="display:inline-block;width:80px;vertical-align:top">'
    +'<img src="'+i.image_data+'" style="width:80px;'
    +'height:80px;object-fit:cover;border-radius:8px">'
-   +'<button data-delimg="'+i.id+'" style="position:absolute;'
-   +'top:2px;right:2px;background:#c00;color:#fff;border:0;'
-   +'border-radius:50%;width:22px;height:22px">x</button>'
+   +'<button data-delimg="'+i.id+'" style="width:80px;margin-top:4px;background:#c00;color:#fff;border:0;border-radius:8px;padding:7px 0;font-weight:700">Remove</button>'
    +'</span>').join('');
   html+='</div>';
-  html+='<input type="file" accept="image/jpeg,image/png,image/webp" multiple '
+  html+='<input type="file" accept="image/*" multiple '
    +'data-up="'+sec+'">';
   html+='<button class="btn primary" data-upbtn="'+sec
    +'" style="width:100%;margin-top:8px">Upload '
@@ -966,12 +964,12 @@ setInterval(()=>{
   if(error)msg().textContent=error.message;
   else{b.parentElement.remove();msg().textContent='Picture removed.';}
  });
- box.querySelectorAll('input[data-up]').forEach(inp=>inp.onchange=()=>{msg().textContent=inp.files.length?inp.files.length+' picture(s) selected. Now tap Upload.':'';});
+ window.TAG_QUEUE=window.TAG_QUEUE||{};
+ box.querySelectorAll('input[data-up]').forEach(inp=>inp.onchange=()=>{const sec=inp.dataset.up;window.TAG_QUEUE[sec]=(window.TAG_QUEUE[sec]||[]).concat([...inp.files]);inp.value='';msg().textContent=window.TAG_QUEUE[sec].length+' picture(s) ready. Add more or tap Upload.';});
  box.querySelectorAll('button[data-upbtn]')
  .forEach(b=>b.onclick=async()=>{
   const sec=b.dataset.upbtn;
-  const files=[...box.querySelector(
-   '[data-up="'+sec+'"]').files];
+  const files=(window.TAG_QUEUE&&window.TAG_QUEUE[sec]&&window.TAG_QUEUE[sec].length)?window.TAG_QUEUE[sec]:[...box.querySelector('[data-up="'+sec+'"]').files];
   if(!files.length){
    msg().textContent='Choose pictures first.';return;}
   const cur=(window.TAG_IMGS||[])
@@ -1003,6 +1001,7 @@ setInterval(()=>{
    const {error}=await supabase.from('site_images').insert(valid);
    if(error){msg().textContent=error.message;b.disabled=false;b.textContent='Upload again';return;}
   }
+  if(window.TAG_QUEUE)window.TAG_QUEUE[sec]=[];
   msg().textContent='Uploaded. Reloading...';
   setTimeout(()=>location.reload(),800);
  });
