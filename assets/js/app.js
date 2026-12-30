@@ -1292,3 +1292,123 @@ function tagAdminMembers(){
  box.querySelector('#tagJoinBtn').onclick=()=>show('joined');
 }
 setTimeout(tagAdminMembers,1000);
+
+// TAG Tasks admin
+function tagTasksAdmin(){
+ if(document.body.dataset.page!=='admin')return;
+ const main=document.querySelector('.dash-main')||document.getElementById('adminContent');
+ if(!main||document.getElementById('tagTasksBox'))return;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=v=>'₦'+Number(v||0).toLocaleString();
+ const fmt=v=>v?new Date(v).toLocaleString():'-';
+ const box=document.createElement('div');box.id='tagTasksBox';box.className='panel';
+ box.innerHTML='<h2>Tasks</h2>'
+ +'<input id="ttTitle" placeholder="Title (optional)" style="width:100%;margin:6px 0;padding:10px">'
+ +'<textarea id="ttDesc" placeholder="Description" style="width:100%;margin:6px 0;padding:10px"></textarea>'
+ +'<input id="ttReward" type="number" placeholder="Reward" style="width:100%;margin:6px 0;padding:10px">'
+ +'<input id="ttLink" placeholder="Link (optional)" style="width:100%;margin:6px 0;padding:10px">';
+ box.innerHTML+='<label>VIP Level</label><select id="ttVip" style="width:100%;margin:6px 0;padding:10px">'
+ +[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'">VIP '+n+'</option>').join('')+'</select>'
+ +'<label>Claim starts</label><input id="ttStart" type="datetime-local" style="width:100%;margin:6px 0;padding:10px">'
+ +'<label>Claim ends</label><input id="ttEnd" type="datetime-local" style="width:100%;margin:6px 0;padding:10px">'
+ +'<label><input type="checkbox" id="ttActive" checked> Active</label>'
+ +'<button class="btn primary" id="ttSave" style="width:100%;margin-top:10px">Add Task</button><p id="ttMsg"></p><div id="ttList"></div>';
+ main.prepend(box);
+ let editId=null;
+ const $=id=>box.querySelector('#'+id);
+ async function load(){
+  const {data,error}=await supabase.from('tag_tasks').select('*').order('created_at',{ascending:false});
+  if(error){$('ttList').innerHTML='<p>'+esc(error.message)+'</p>';return;}
+  $('ttList').innerHTML=(data||[]).map(t=>'<div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:8px 0"><b>'+esc(t.title||'Task')+'</b> (VIP '+esc(t.vip_level)+')<br>'+esc(t.description||'')+'<br>Reward: '+money(t.reward)+'<br><small>'+fmt(t.claim_start)+' to '+fmt(t.claim_end)+'</small>'
+  +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-edit="'+t.id+'">Edit</button><button class="btn" data-del="'+t.id+'">Delete</button></div></div>').join('')||'<p>No tasks yet.</p>';
+  box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+   const t=data.find(x=>x.id===b.dataset.edit);editId=t.id;
+   $('ttTitle').value=t.title||'';$('ttDesc').value=t.description||'';
+   $('ttReward').value=t.reward||'';$('ttLink').value=t.link||'';
+   $('ttVip').value=t.vip_level||1;
+   $('ttStart').value=t.claim_start?t.claim_start.slice(0,16):'';
+   $('ttEnd').value=t.claim_end?t.claim_end.slice(0,16):'';
+   $('ttActive').checked=!!t.is_active;
+   $('ttSave').textContent='Save Changes';window.scrollTo(0,0);
+  });
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+   if(!confirm('Delete this task?'))return;
+   await supabase.from('tag_tasks').delete().eq('id',b.dataset.del);load();
+  });
+ }
+ $('ttSave').onclick=async()=>{
+  const row={title:$('ttTitle').value.trim()||null,
+   description:$('ttDesc').value.trim()||null,
+   reward:Number($('ttReward').value||0),
+   link:$('ttLink').value.trim()||null,
+   vip_level:Number($('ttVip').value),
+   claim_start:$('ttStart').value?new Date($('ttStart').value).toISOString():null,
+   claim_end:$('ttEnd').value?new Date($('ttEnd').value).toISOString():null,
+   is_active:$('ttActive').checked};
+  const {error}=editId?await supabase.from('tag_tasks').update(row).eq('id',editId)
+   :await supabase.from('tag_tasks').insert(row);
+  $('ttMsg').textContent=error?error.message:(editId?'Task updated.':'Task added.');
+  if(!error){editId=null;$('ttSave').textContent='Add Task';
+   ['ttTitle','ttDesc','ttReward','ttLink','ttStart','ttEnd'].forEach(id=>$(id).value='');load();}
+ };
+ load();
+}
+setTimeout(tagTasksAdmin,1100);
+
+// TAG Tasks member: icon beside Package, claim all
+function tagTasksMember(){
+ if(document.body.dataset.page==='admin')return;
+ const pkg=document.querySelector('aside a[href="#tagDW"]');
+ if(!pkg||document.getElementById('tagTasksIcon'))return;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=v=>'₦'+Number(v||0).toLocaleString();
+ const fmt=v=>v?new Date(v).toLocaleString():'-';
+ const icon=document.createElement('a');
+ icon.id='tagTasksIcon';icon.href='#tagTasks';icon.className=pkg.className;
+ icon.innerHTML='📋';icon.style='font-size:24px;display:flex;align-items:center;justify-content:center';
+ pkg.after(icon);
+ icon.addEventListener('click',async e=>{
+  e.preventDefault();e.stopPropagation();
+  document.getElementById('tagTasksView')?.remove();
+  const view=document.createElement('div');view.id='tagTasksView';
+  view.style='position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35);z-index:99999;padding:22px';
+  view.innerHTML='<button id="ttClose" style="float:right;width:38px;height:38px;border-radius:50%;border:0;font-size:20px">×</button><div id="ttBody"><p>Loading...</p></div>';
+  document.body.appendChild(view);
+  view.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'});
+  view.querySelector('#ttClose').onclick=()=>view.remove();
+  const body=view.querySelector('#ttBody');
+  const {data:{user}}=await supabase.auth.getUser();
+  const {data:profile}=await supabase.from('profiles').select('*').eq('id',user.id).single();
+  const vip=parseInt(String(profile?.vip_level||profile?.vip||profile?.level||1).replace(/\D/g,''))||1;
+  const {data:tasks}=await supabase.from('tag_tasks').select('*').eq('is_active',true).eq('vip_level',vip).order('created_at',{ascending:false});
+  const {data:claims}=await supabase.from('tag_task_claims').select('task_id').eq('user_id',user.id);
+  const claimed=new Set((claims||[]).map(c=>c.task_id));
+  const mine=(tasks||[]).filter(t=>!claimed.has(t.id));
+  if(!mine.length){
+   body.innerHTML='<div style="text-align:center;padding:24px 8px"><div style="font-size:52px">🎁</div><h2>Sabbin tasks na zuwa!</h2><p>Ka kasance a shirye, akwai tasks masu kayatarwa da za su zo nan ba da dadewa ba. Kada ka bari a bar ka a baya!</p></div>';
+   return;
+  }
+  const now=new Date();
+  const open=mine.filter(t=>(!t.claim_start||new Date(t.claim_start)<=now)&&(!t.claim_end||new Date(t.claim_end)>=now));
+  const list=mine.map(t=>'<div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:8px 0">'
+   +(t.title?'<b>'+esc(t.title)+'</b><br>':'')+esc(t.description||'')
+   +'<br>Reward: <b>'+money(t.reward)+'</b>'
+   +(t.link?'<br><a href="'+esc(t.link)+'" target="_blank">Open</a>':'')
+   +'<br><small>'+fmt(t.claim_start)+' to '+fmt(t.claim_end)+'</small></div>').join('');
+  if(!open.length){
+   const next=mine.filter(t=>t.claim_start&&new Date(t.claim_start)>now).sort((a,b)=>new Date(a.claim_start)-new Date(b.claim_start))[0];
+   body.innerHTML='<h2>Tasks</h2>'+list+'<p style="text-align:center">⏰ Claiming zai bude '+(next?fmt(next.claim_start):'nan ba da dadewa ba')+'. Ka kasance a shirye!</p>';
+   return;
+  }
+  const total=open.reduce((s,t)=>s+Number(t.reward||0),0);
+  body.innerHTML='<h2>Tasks</h2>'+list+'<button class="btn primary" id="ttClaim" style="width:100%;margin-top:10px">Claim All '+money(total)+'</button><p id="ttClaimMsg"></p>';
+  body.querySelector('#ttClaim').onclick=async()=>{
+   const btn=body.querySelector('#ttClaim');btn.disabled=true;btn.textContent='Claiming...';
+   const {error}=await supabase.from('tag_task_claims').insert(open.map(t=>({task_id:t.id,user_id:user.id,amount:t.reward})));
+   if(error){body.querySelector('#ttClaimMsg').textContent=error.message;btn.disabled=false;return;}
+   await supabase.from('profiles').update({wallet_balance:Number(profile.wallet_balance||0)+total}).eq('id',user.id);
+   body.innerHTML='<div style="text-align:center;padding:24px 8px"><div style="font-size:52px">🎉</div><h2>An yi claiming!</h2><p>'+money(total)+' ya shiga wallet dinka.</p></div>';
+  };
+ });
+}
+setTimeout(tagTasksMember,1200);
