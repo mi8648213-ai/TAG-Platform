@@ -1000,3 +1000,160 @@ setInterval(()=>{
   setTimeout(()=>location.reload(),800);
  });
 },900);
+
+// TAG Daily Withdraw: admin control, hidden until saved
+setInterval(async()=>{
+ if(document.body.dataset.page!=='admin')return;
+ if(document.getElementById('tagDailyWitAdmin'))return;
+ const {data:isAdmin}=await supabase.rpc('is_tag_admin');
+ if(!isAdmin)return;
+ const main=document.querySelector('.dash-main');
+ if(!main)return;
+ const {data:row}=await supabase
+  .from('daily_withdraw_settings')
+  .select('*').eq('id',1).maybeSingle();
+ const box=document.createElement('div');
+ box.id='tagDailyWitAdmin';box.className='panel';
+ box.innerHTML='<h2>Daily Withdraw</h2>'
+  +'<p>'+(row?'Saved. It is showing on member dashboard.'
+   :'Not saved yet. Members cannot see it.')+'</p>'
+  +'<label style="display:flex;gap:10px;align-items:center">'
+  +'<input type="checkbox" id="dwEnabled" '
+  +(row&&row.enabled?'checked':'')
+  +' style="width:22px;height:22px">'
+  +'<b>Daily Withdraw ON</b></label>'
+  +'<label>Start Time</label>'
+  +'<input type="time" id="dwStart" value="'
+  +String(row?row.start_time:'12:00').slice(0,5)+'">'
+  +'<label>End Time</label>'
+  +'<input type="time" id="dwEnd" value="'
+  +String(row?row.end_time:'16:00').slice(0,5)+'">'
+  +'<label>Amounts (comma separated)</label>'
+  +'<input id="dwAmounts" value="'
+  +(row?row.amounts
+   :'1850,15000,40000,100000,150000,250000,500000')+'">'
+  +'<label>Notice to members</label>'
+  +'<input id="dwNotice" value="'
+  +(row&&row.notice?row.notice:'')+'">'
+  +'<button class="btn primary" id="dwSave" '
+  +'style="width:100%;margin-top:10px">'
+  +'Save Daily Withdraw</button>'
+  +'<button class="btn" id="dwRemove" '
+  +'style="width:100%;margin-top:8px">'
+  +'Remove from Member Dashboard</button>'
+  +'<p id="dwAdminMsg"></p>';
+ main.append(box);
+},900);
+setInterval(()=>{
+ const box=document.getElementById('tagDailyWitAdmin');
+ if(!box||box.dataset.bound)return;
+ box.dataset.bound='1';
+ const msg=document.getElementById('dwAdminMsg');
+ document.getElementById('dwSave').onclick=async()=>{
+  const amounts=document.getElementById('dwAmounts')
+   .value.split(',').map(x=>Number(x.trim()))
+   .filter(x=>x>0).join(',');
+  if(!amounts){msg.textContent='Enter amounts.';return;}
+  const {error}=await supabase
+   .from('daily_withdraw_settings').upsert({
+    id:1,
+    enabled:document.getElementById('dwEnabled').checked,
+    start_time:document.getElementById('dwStart').value,
+    end_time:document.getElementById('dwEnd').value,
+    amounts:amounts,
+    notice:document.getElementById('dwNotice').value.trim()
+   });
+  if(error)msg.textContent=error.message;
+  else{msg.textContent='Saved. Reloading...';
+   setTimeout(()=>location.reload(),800);}
+ };
+ document.getElementById('dwRemove').onclick=async()=>{
+  if(!confirm('Remove Daily Withdraw from members?'))return;
+  const {error}=await supabase
+   .from('daily_withdraw_settings').delete().eq('id',1);
+  if(error)msg.textContent=error.message;
+  else location.reload();
+ };
+},900);
+setInterval(async()=>{
+ if(document.body.dataset.page!=='member')return;
+ const wit=document.getElementById('tagWitBox');
+ if(!wit||document.getElementById('tagDailyWit'))return;
+ if(wit.dataset.dwChecked)return;
+ wit.dataset.dwChecked='1';
+ const {data:row}=await supabase
+  .from('daily_withdraw_settings')
+  .select('*').eq('id',1).maybeSingle();
+ if(!row)return;
+ const sec=document.createElement('div');
+ sec.id='tagDailyWit';
+ sec.style.cssText='margin-top:16px;padding:14px;'
+  +'border:1px solid #d7e2f2;border-radius:12px';
+ let html='<h3>Daily Withdraw</h3>';
+ html+='<p>Time: <strong>'
+  +String(row.start_time).slice(0,5)+' - '
+  +String(row.end_time).slice(0,5)+'</strong></p>';
+ if(row.notice)html+='<p>'+row.notice+'</p>';
+ if(!row.enabled){
+  html+='<p><strong>Daily Withdraw is closed.</strong></p>';
+ }else{
+  html+='<p>Choose amount:</p>'
+   +'<div id="dwAmountsBox" style="display:flex;'
+   +'flex-wrap:wrap;gap:8px;margin:10px 0"></div>'
+   +'<input id="dwBank" placeholder="Your bank" '
+   +'style="width:100%;padding:12px;margin:6px 0">'
+   +'<input id="dwAcct" inputmode="numeric" '
+   +'maxlength="10" placeholder="10-digit account number" '
+   +'style="width:100%;padding:12px;margin:6px 0">'
+   +'<input id="dwName" placeholder="Account name" '
+   +'style="width:100%;padding:12px;margin:6px 0">'
+   +'<button class="btn primary" id="dwWithdraw">'
+   +'Daily Withdraw</button><p id="dwMsg"></p>';
+ }
+ sec.innerHTML=html;
+ wit.append(sec);
+ window.TAG_DW=row;
+},900);
+setInterval(()=>{
+ const sec=document.getElementById('tagDailyWit');
+ if(!sec||sec.dataset.bound||!window.TAG_DW)return;
+ const box=document.getElementById('dwAmountsBox');
+ if(!box)return;
+ sec.dataset.bound='1';
+ let chosen=0;
+ String(window.TAG_DW.amounts).split(',')
+ .forEach(a=>{
+  const amt=Number(a.trim());if(!amt)return;
+  const b=document.createElement('button');
+  b.className='btn';
+  b.textContent='NGN '+amt.toLocaleString();
+  b.onclick=()=>{chosen=amt;
+   box.querySelectorAll('.btn').forEach(
+    x=>x.classList.remove('primary'));
+   b.classList.add('primary');};
+  box.append(b);
+ });
+ document.getElementById('dwWithdraw')
+ .onclick=async()=>{
+  const msg=document.getElementById('dwMsg');
+  const row=window.TAG_DW;
+  const now=new Date();
+  const mins=now.getHours()*60+now.getMinutes();
+  const toMin=t=>{const p=String(t).split(':');
+   return Number(p[0])*60+Number(p[1]);};
+  if(mins<toMin(row.start_time)
+   ||mins>toMin(row.end_time)){
+   msg.textContent='Daily Withdraw time is '
+    +String(row.start_time).slice(0,5)+' - '
+    +String(row.end_time).slice(0,5)+'.';return;}
+  if(!chosen){
+   msg.textContent='Choose an amount first.';return;}
+  const {error}=await supabase.rpc('request_withdrawal',{
+   p_amount:chosen,
+   p_bank:document.getElementById('dwBank').value,
+   p_account_number:document.getElementById('dwAcct').value,
+   p_account_name:document.getElementById('dwName').value});
+  msg.textContent=error?error.message
+   :'Daily Withdraw submitted. Status: pending.';
+ };
+},900);
