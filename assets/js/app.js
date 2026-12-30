@@ -1410,3 +1410,12 @@ function tagTasksMember(){
  });
 }
 setTimeout(tagTasksMember,1200);
+
+// TAG remove duplicate platform name outside header brand
+setInterval(()=>{
+ if(document.body.dataset.page!=='member')return;
+ document.querySelectorAll('body *').forEach(el=>{
+  if(el.closest('.brand')||el.children.length)return;
+  if(el.textContent.trim()==='TAG Platform')el.remove();
+ });
+},800);
