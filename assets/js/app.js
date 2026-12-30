@@ -924,7 +924,7 @@ setInterval(async()=>{
  window.TAG_IMGS=imgs;
  const box=document.createElement('div');
  box.id='tagImagesAdmin';box.className='panel';
- let html='<h2>Site Pictures v112</h2><p id="tagImagesMsg" style="font-weight:700;color:#c00"></p>';
+ let html='<h2>Site Pictures v113</h2><p id="tagImagesMsg" style="font-weight:700;color:#c00"></p>';
  html+='<p>Maximum 10 pictures per section.</p>';
  [['slideshow','Slideshow (home)'],
   ['business','Business'],
@@ -964,7 +964,7 @@ setInterval(()=>{
   else{b.parentElement.remove();msg().textContent='Picture removed.';}
  });
  window.TAG_QUEUE=window.TAG_QUEUE||{};
- box.querySelectorAll('input[data-up]').forEach(inp=>inp.onchange=()=>{const sec=inp.dataset.up;window.TAG_QUEUE[sec]=(window.TAG_QUEUE[sec]||[]).concat([...inp.files]);inp.value='';msg().textContent=window.TAG_QUEUE[sec].length+' picture(s) ready. Add more or tap Upload.';});
+ box.querySelectorAll('input[data-up]').forEach(inp=>inp.onchange=async()=>{const sec=inp.dataset.up;window.TAG_QUEUE[sec]=window.TAG_QUEUE[sec]||[];msg().textContent='Reading picture...';for(const f of [...inp.files]){const data=await new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,720/img.width);c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.6));};img.onerror=()=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f);};img.src=URL.createObjectURL(f);});if(data)window.TAG_QUEUE[sec].push(data);}inp.value='';msg().textContent=window.TAG_QUEUE[sec].length+' picture(s) ready. Add more or tap Upload.';});
  box.querySelectorAll('button[data-upbtn]')
  .forEach(b=>b.onclick=async()=>{
   const sec=b.dataset.upbtn;
@@ -979,6 +979,7 @@ setInterval(()=>{
   b.disabled=true;
   let done=0;
   const rows=await Promise.all(files.map(async f=>{
+   if(typeof f==='string'){done++;b.textContent='Uploading '+done+'/'+files.length+'...';return {section:sec,image_data:f};}
    const data=await new Promise(res=>{
     const img=new Image();
     img.onload=()=>{
