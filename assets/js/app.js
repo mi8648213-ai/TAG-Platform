@@ -1359,14 +1359,14 @@ setTimeout(tagTasksAdmin,1100);
 function tagTasksMember(){
  if(document.body.dataset.page==='admin')return;
  const pkg=document.querySelector('aside a[href="#tagDW"]');
- if(!pkg||document.getElementById('tagTasksIcon'))return;
+ if(!pkg)return;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=v=>'₦'+Number(v||0).toLocaleString();
  const fmt=v=>v?new Date(v).toLocaleString():'-';
- const icon=document.createElement('a');
+ const icon=document.getElementById('tagTasksIcon')||document.createElement('a');
  icon.id='tagTasksIcon';icon.href='#tagTasks';icon.className=pkg.className;
  icon.innerHTML='📋';icon.style='font-size:24px;display:flex;align-items:center;justify-content:center';
- pkg.after(icon);
+ if(!icon.isConnected)pkg.after(icon);
  icon.addEventListener('click',async e=>{
   e.preventDefault();e.stopPropagation();
   document.getElementById('tagTasksView')?.remove();
