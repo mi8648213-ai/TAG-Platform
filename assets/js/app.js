@@ -1213,7 +1213,6 @@ setTimeout(tagRegSettings,800);
 async function tagPackageImage(){
  const link=document.querySelector('aside a[href="#tagDW"]');
  if(link && document.body.dataset.page!=='admin'){
-  link.querySelector('span')?.remove();
   link.addEventListener('click',async e=>{
    e.preventDefault();
    const {data}=await supabase.from('tag_package_image').select('image_url').eq('id',1).single();
@@ -1263,7 +1262,6 @@ document.addEventListener('click',async e=>{
  document.body.appendChild(view);view.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'});
  view.querySelector('#tagPkgClose2').onclick=()=>view.remove();
 },true);
-setInterval(()=>{if(document.body.dataset.page!=='admin')document.querySelector('aside a[href="#tagDW"] span')?.remove();},1000);
 
 // TAG Admin members lists: deposited members + all joined members
 function tagAdminMembers(){

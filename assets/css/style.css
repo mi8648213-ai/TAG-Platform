@@ -240,3 +240,5 @@ body[data-page="member"] aside{background:linear-gradient(180deg,#eef3fe,#dfe9fb
 
 body[data-page="member"] aside a{animation:none!important;transition:none!important;opacity:1!important}
 body[data-page="member"]{padding-bottom:170px}
+
+body[data-page="member"] aside a svg{width:22px;height:22px;display:block;flex:none}
