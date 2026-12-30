@@ -1208,3 +1208,44 @@ async function tagRegSettings(){
  };
 }
 setTimeout(tagRegSettings,800);
+
+// TAG Package image: admin upload, member tap icon to view, no text
+async function tagPackageImage(){
+ const link=document.querySelector('aside a[href="#tagDW"]');
+ if(link && document.body.dataset.page!=='admin'){
+  link.querySelector('span')?.remove();
+  link.addEventListener('click',async e=>{
+   e.preventDefault();
+   const {data}=await supabase.from('tag_package_image').select('image_url').eq('id',1).single();
+   document.getElementById('tagPkgView')?.remove();
+   const view=document.createElement('div');view.id='tagPkgView';
+   view.style='position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center';
+   view.innerHTML=(data?.image_url?'<img src="'+data.image_url+'" style="max-width:100%;max-height:100%;object-fit:contain">':'')+'<button id="tagPkgClose" style="position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;font-size:22px;background:#fff">×</button>';
+   document.body.appendChild(view);
+   view.querySelector('#tagPkgClose').onclick=()=>view.remove();
+   view.onclick=ev=>{if(ev.target===view)view.remove();};
+  });
+ }
+ if(document.body.dataset.page!=='admin')return;
+ const main=document.querySelector('.dash-main')||document.getElementById('adminContent');
+ if(!
+main||document.getElementById('tagPkgBox'))return;
+ const {data}=await supabase.from('tag_package_image').select('image_url').eq('id',1).single();
+ const box=document.createElement('div');box.id='tagPkgBox';box.className='panel';
+ box.innerHTML='<h2>Package Image</h2><p>Upload the photo members will see when they tap the Package icon. No text will show, photo only.</p>'+(data?.image_url?'<img src="'+data.image_url+'" style="width:100%;border-radius:12px;margin:8px 0">':'')+'<input type="file" id="tagPkgFile" accept="image/jpeg,image/png,image/webp"><button class="btn primary" id="tagPkgUpload" style="width:100%;margin-top:10px">Upload Package Photo</button><p id="tagPkgMsg"></p>';
+ main.prepend(box);
+ box.querySelector('#tagPkgUpload').onclick=async()=>{
+  const file=box.querySelector('#tagPkgFile').files[0];
+  const msg=box.querySelector('#tagPkgMsg');
+  if(!file){msg.textContent='Choose a photo first.';return;}
+  if(file.size>5*1024*1024){msg.textContent='Photo must be under 5 MB.';return;}
+  msg.textContent='Uploading...';
+  const path='package/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const {error:upErr}=await supabase.storage.from('tag-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+  if(upErr){msg.textContent='Upload failed: '+upErr.message;return;}
+  const url=supabase.storage.from('tag-media').getPublicUrl(path)?.data?.publicUrl;
+  const {error}=await supabase.from('tag_package_image').upsert({id:1,image_url:url,updated_at:new Date().toISOString()});
+  msg.textContent=error?error.message:'Package photo uploaded. Members will see it when they tap the Package icon.';
+ };
+}
+setTimeout(tagPackageImage,900);
