@@ -774,8 +774,15 @@ setInterval(async()=>{
  const main=document.querySelector('.dash-main'); if(!main)return;
  const {data:levels}=await supabase.from('reward_levels').select('*').order('level'); if(!levels)return;
  const box=document.createElement('div');box.id='tagWitAdmin';box.className='panel';
- box.innerHTML='<h2>Withdraw Settings</h2><p>Set withdraw day, time and amount for each VIP. Two VIPs can share the same day.</p>'+levels.map(l=>'<div style="padding:12px;border:1px solid #d7e2f2;border-radius:12px;margin:8px 0"><b>VIP '+l.level+'</b><label>Withdraw Day</label><select data-wday="'+l.level+'" style="width:100%;padding:10px">'+[1,2,3,4,5].map(d=>'<option value="'+d+'"'+(l.withdraw_day===d?' selected':'')+'>'+TAG_DAYS[d]+'</option>').join('')+'</select><label>Start Time</label><input type="time" data-wstart="'+l.level+'" value="'+String(l.withdraw_start||'12:00').slice(0,5)+'"><label>End Time</label><input type="time" data-wend="'+l.level+'" value="'+String(l.withdraw_end||'16:00').slice(0,5)+'"><label>Minimum Amount (₦)</label><input type="number" data-wmin="'+l.level+'" value="'+(l.withdraw_min??500)+'"><label>Maximum Amount (₦)</label><input type="number" data-wmax="'+l.level+'" value="'+(l.withdraw_max??10000)+'"><button class="btn primary" data-wsave="'+l.level+'" style="width:100%;margin-top:10px">Save VIP '+l.level+' Withdraw</button></div>').join('')+'<p id="tagWitAdminMsg"></p>';
+ box.innerHTML='<h2>Withdraw Settings</h2><p>Set withdraw day, time and amount for each VIP. Two VIPs can share the same day.</p>'+levels.map(l=>'<div style="padding:12px;border:1px solid #d7e2f2;border-radius:12px;margin:8px 0"><b>VIP '+l.level+'</b> <span>'+(l.withdraw_enabled===false?'OFF':'ON')+'</span><button class="btn '+(l.withdraw_enabled===false?'primary':'')+'" data-wtoggle="'+l.level+'" data-won="'+(l.withdraw_enabled!==false)+'" style="width:100%;margin:8px 0">'+(l.withdraw_enabled===false?'Turn ON':'Turn OFF')+' VIP '+l.level+' Withdraw</button><label>Withdraw Day</label><select data-wday="'+l.level+'" style="width:100%;padding:10px">'+[1,2,3,4,5].map(d=>'<option value="'+d+'"'+(l.withdraw_day===d?' selected':'')+'>'+TAG_DAYS[d]+'</option>').join('')+'</select><label>Start Time</label><input type="time" data-wstart="'+l.level+'" value="'+String(l.withdraw_start||'12:00').slice(0,5)+'"><label>End Time</label><input type="time" data-wend="'+l.level+'" value="'+String(l.withdraw_end||'16:00').slice(0,5)+'"><label>Minimum Amount (₦)</label><input type="number" data-wmin="'+l.level+'" value="'+(l.withdraw_min??500)+'"><label>Maximum Amount (₦)</label><input type="number" data-wmax="'+l.level+'" value="'+(l.withdraw_max??10000)+'"><button class="btn primary" data-wsave="'+l.level+'" style="width:100%;margin-top:10px">Save VIP '+l.level+' Withdraw</button></div>').join('')+'<p id="tagWitAdminMsg"></p>';
  main.append(box);
+ box.querySelectorAll('button[data-wtoggle]').forEach(b=>b.onclick=async()=>{
+  const lvl=Number(b.dataset.wtoggle),on=b.dataset.won==='true';
+  b.disabled=true;b.textContent='Saving...';
+  const {error}=await supabase.from('reward_levels').update({withdraw_enabled:!on}).eq('level',lvl);
+  if(error){document.getElementById('tagWitAdminMsg').textContent=error.message;b.disabled=false;}
+  else setTimeout(()=>location.reload(),600);
+ });
  box.querySelectorAll('button[data-wsave]').forEach(b=>b.onclick=async()=>{
   const lvl=Number(b.dataset.wsave), q=s=>box.querySelector('[data-'+s+'="'+lvl+'"]').value;
   const {error}=await supabase.from('reward_levels').update({withdraw_day:Number(q('wday')),withdraw_start:q('wstart'),withdraw_end:q('wend'),withdraw_min:Number(q('wmin')),withdraw_max:Number(q('wmax'))}).eq('level',lvl);
@@ -791,6 +798,7 @@ setInterval(async()=>{
  const total=(deps||[]).reduce((s,d)=>s+Number(d.amount),0);
  const mine=[...levels].reverse().find(l=>l.is_open&&l.price<=total);
  window.TAG_WIT=mine||null;
+ if(mine&&mine.withdraw_enabled===false){wit.style.display='none';return;}
  const info=wit.querySelector('p');
  if(info)info.innerHTML=mine?('Your VIP '+mine.level+' withdraw day: <strong>'+TAG_DAYS[mine.withdraw_day]+'</strong>, <strong>'+String(mine.withdraw_start).slice(0,5)+' - '+String(mine.withdraw_end).slice(0,5)+'</strong>. Amount: ₦'+Number(mine.withdraw_min).toLocaleString()+' - ₦'+Number(mine.withdraw_max).toLocaleString()+'.'):'You need a VIP level before you can withdraw.';
  const btn=document.getElementById('tagWithdraw');
