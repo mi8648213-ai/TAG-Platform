@@ -628,7 +628,7 @@ setInterval(()=>{
       b.disabled=true;
       const {error}=await supabase.from('tag_platform_lock').update({locked:!lock.locked,updated_at:new Date().toISOString()}).eq('id',1);
       if(error){alert(error.message);b.disabled=false;}
-      else location.reload();
+      else{b.parentElement.remove();msg().textContent='Picture removed.';}
     };
     document.body.appendChild(b);
   }
@@ -964,7 +964,7 @@ setInterval(()=>{
   const {error}=await supabase.from('site_images')
    .delete().eq('id',Number(b.dataset.delimg));
   if(error)msg().textContent=error.message;
-  else location.reload();
+  else{b.parentElement.remove();msg().textContent='Picture removed.';}
  });
  box.querySelectorAll('input[data-up]').forEach(inp=>inp.onchange=()=>{msg().textContent=inp.files.length?inp.files.length+' picture(s) selected. Now tap Upload.':'';});
  box.querySelectorAll('button[data-upbtn]')
@@ -1079,7 +1079,7 @@ setInterval(()=>{
   const {error}=await supabase
    .from('daily_withdraw_settings').delete().eq('id',1);
   if(error)msg.textContent=error.message;
-  else location.reload();
+  else{b.parentElement.remove();msg().textContent='Picture removed.';}
  };
 },900);
 setInterval(async()=>{
