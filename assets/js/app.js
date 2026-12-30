@@ -1419,3 +1419,19 @@ setInterval(()=>{
   if(el.textContent.trim()==='TAG Platform')el.remove();
  });
 },800);
+
+// TAG Super Admin header link
+(async()=>{
+ if(!supabase||document.getElementById('tagSuperAdminLink'))return;
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)return;
+ const {data:profile}=await supabase.from('profiles').select('role').eq('id',user.id).single();
+ if(profile?.role!=='super_admin')return;
+ const host=document.querySelector('.header-actions')||document.querySelector('.top');
+ if(!host||document.getElementById('tagSuperAdminLink'))return;
+ const a=document.createElement('a');
+ a.id='tagSuperAdminLink';a.href='admin.html';a.textContent='Super Admin';
+ a.className='btn primary';
+ a.style.cssText='padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap';
+ host.prepend(a);
+})();
