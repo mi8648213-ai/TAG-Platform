@@ -1590,11 +1590,11 @@ setInterval(async()=>{
   const money=n=>'NGN '+Number(n||0).toLocaleString();
   function render(){
     const q=qInput.value.trim().toLowerCase();
-    const shown=rows.filter(r=>(filter==='all'||r.kind===filter)
+    const shown=rows.filter(r=>String(r.status).toLowerCase()==='approved'&&(filter==='all'||r.kind===filter)
       &&(!q||(r.name+' '+r.phone).toLowerCase().includes(q)));
     const depTotal=shown.filter(r=>r.kind==='deposit').reduce((s,r)=>s+Number(r.amount||0),0);
     const witTotal=shown.filter(r=>r.kind==='withdrawal').reduce((s,r)=>s+Number(r.amount||0),0);
-    summary.textContent=shown.length+' transactions | Deposits: '+money(depTotal)+' | Withdrawals: '+money(witTotal);
+    summary.textContent=shown.length+' approved transactions | Deposits: '+money(depTotal)+' | Withdrawals: '+money(witTotal);
     list.innerHTML='';
     if(!shown.length){list.textContent='No transactions found.';return;}
     shown.slice(0,200).forEach(r=>{
