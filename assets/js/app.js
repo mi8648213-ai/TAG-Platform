@@ -564,7 +564,7 @@ setInterval(async()=>{
   const dw=document.getElementById('tagDW');
   const hist=document.getElementById('tagHistory');
   if(!dw)return;
-  if(hist){var q=document.querySelector('.tagQuick');if(q&&!hist.closest('main'))q.after(hist);return;}
+  if(hist){var q=document.querySelector('.tagQuick');if(q&&hist.closest('#tagWalletWrap'))q.after(hist);return;}
   const {data:{user}}=await supabase.auth.getUser();
   if(!user)return;
   const panel=document.createElement('div');
