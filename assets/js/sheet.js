@@ -60,9 +60,8 @@ function quick(){
  if(document.querySelector('.tagQuick'))return;
  var stats=document.querySelector('.stats');if(!stats)return;
  var d=document.createElement('div');d.className='tagQuick';
- d.innerHTML='<button type="button">💰 Deposit & Withdraw</button><button type="button">🧾 My History</button>';
- d.children[0].onclick=function(){open('dw');};
- d.children[1].onclick=function(){open('history');};
+ d.style.gridTemplateColumns='1fr';d.innerHTML='<button type="button">🧾 My History</button>';
+ d.children[0].onclick=function(){open('history');};
  stats.parentNode.insertBefore(d,stats.nextSibling);
 }
 setInterval(function(){classify();quick();},800);

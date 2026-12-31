@@ -1653,8 +1653,9 @@ setInterval(async()=>{
   var style=document.createElement('style');
   style.textContent='#tagWalletWrap{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}'
   +'#tagWalletWrap.open{opacity:1;pointer-events:auto}'
-  +'#tagWalletSheet{position:absolute;left:0;right:0;top:0;height:58vh;background:#0b1220;border-radius:0 0 22px 22px;transform:translateY(-105%);transition:transform .35s ease;padding:18px 16px;color:#fff;overflow-y:auto}'
+  +'#tagWalletSheet{position:absolute;left:0;right:0;top:0;height:94vh;background:#0b1220;border-radius:0 0 22px 22px;transform:translateY(-105%);transition:transform .35s ease;padding:18px 16px;color:#fff;overflow-y:auto}'
   +'#tagWalletWrap.open #tagWalletSheet{transform:translateY(0)}'
+  +'#twDW{margin-top:16px}#twDW .panel{display:block!important;margin:0;background:#fff;color:#111;border-radius:16px;padding:16px}'
   +'.twTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}'
   +'.twTabs button{padding:12px;border:0;border-radius:12px;background:#1e293b;color:#cbd5e1;font-weight:800}'
   +'.twTabs button.on{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff}'
@@ -1669,8 +1670,8 @@ setInterval(async()=>{
     +'<button id="twClose" style="width:32px;height:32px;border-radius:50%;border:0;background:#1e293b;color:#fff">✕</button></div>'
     +'<div class="twTabs"><button id="twFlex" class="on">Flexible Wallet</button><button id="twDep">Deposit Wallet</button></div>'
     +'<div class="twAmt" id="twAmt">₦0.00</div><div class="twSub" id="twSub"></div>'
-    +'<div class="twBtns"><button id="twRecharge">Recharge</button><button id="twWithdraw">Withdraw</button></div>'
-    +'</div>';
+    +'<div class="twBtns"><button id="twRecharge">Deposit</button><button id="twWithdraw">Withdraw</button></div>'
+    +'<div id="twDW"></div></div>';
   document.body.appendChild(wrap);
   var tab='flex',flexAmt=0,depAmt=0;
   var money=function(n){return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2});};
@@ -1698,19 +1699,20 @@ setInterval(async()=>{
     if(stats[0])stats[0].textContent=money(flexAmt);
     render();
   }
-  function openDW(){
-    wrap.classList.remove('open');
-    var els=document.querySelectorAll('button,a,li,div');
-    for(var i=0;i<els.length;i++){
-      if(els[i].textContent.trim()==='Deposit & Withdraw'){els[i].click();return;}
-    }
+  function showDW(which){
+    var dw=document.getElementById('tagDW');if(!dw)return;
+    dw.style.display='block';
+    wrap.querySelector('#twDW').appendChild(dw);
+    var t=document.getElementById(which==='wit'?'tagTabWit':'tagTabDep');
+    if(t)t.click();
+    dw.scrollIntoView({behavior:'smooth'});
   }
   wrap.querySelector('#twClose').onclick=function(){wrap.classList.remove('open');};
   wrap.onclick=function(e){if(e.target===wrap)wrap.classList.remove('open');};
   wrap.querySelector('#twFlex').onclick=function(){tab='flex';render();};
   wrap.querySelector('#twDep').onclick=function(){tab='dep';render();};
-  wrap.querySelector('#twRecharge').onclick=openDW;
-  wrap.querySelector('#twWithdraw').onclick=openDW;
+  wrap.querySelector('#twRecharge').onclick=function(){showDW('dep');};
+  wrap.querySelector('#twWithdraw').onclick=function(){showDW('wit');};
   var tries=0;
   var iv=setInterval(function(){
     var card=document.querySelector('.stats .stat-card');
