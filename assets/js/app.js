@@ -629,46 +629,72 @@ setInterval(()=>{
   };
 },700);
 
-// TAG platform lock: only super admin can enter when locked
+// TAG platform lock: weekend lock and maintenance lock, super admin only
 (async()=>{
   if(window.TAG_LOCK_CHECKED)return; window.TAG_LOCK_CHECKED=true;
-  const {data:lock}=await supabase.from('tag_platform_lock').select('locked').eq('id',1).single();
+  const {data:lock}=await supabase.from('tag_platform_lock').select('locked,weekend_lock,weekend_message,maintenance_message').eq('id',1).single();
   if(!lock)return;
   const {data:{user}}=await supabase.auth.getUser();
   if(!user)return;
   const {data:profile}=await supabase.from('profiles').select('role').eq('id',user.id).single();
   const isSuper=profile?.role==='super_admin';
-  if(lock.locked&&!isSuper){
+  const day=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Africa/Lagos'}).format(new Date());
+  const isWeekend=(day==='Sat'||day==='Sun');
+  const weekendActive=!!lock.weekend_lock&&isWeekend;
+  const defWeekend='Thank you for being part of the TAG family. Our platform rests every Saturday and Sunday so our team can recharge and serve you better. Your account and your money are safe with us. We will warmly welcome you back on Monday morning. Please enjoy your weekend with your loved ones.';
+  const defMaint='Thank you for your patience and for trusting TAG. We are briefly carrying out maintenance to make your experience safer, faster and better. Your account and your money are completely safe. We will be back very soon, and we truly appreciate you standing with us.';
+  if((lock.locked||weekendActive)&&!isSuper){
+    const maint=!!lock.locked;
     const o=document.createElement('div');
-    o.style.cssText='position:fixed;inset:0;background:#111827;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px';
-    o.innerHTML='<h1>TAG Platform is Locked</h1><p>The platform is temporarily closed. Please try again later.</p>';
+    o.style.cssText='position:fixed;inset:0;background:linear-gradient(160deg,#0b3d2e,#111827);color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px';
+    const h=document.createElement('h1');h.style.cssText='font-size:30px;margin:0 0 14px';h.textContent=maint?'We Are Making Things Better For You':'We Are Resting This Weekend';
+    const p=document.createElement('p');p.style.cssText='max-width:520px;line-height:1.7;font-size:16px;opacity:.92';p.textContent=maint?(lock.maintenance_message||defMaint):(lock.weekend_message||defWeekend);
     const b=document.createElement('button');
-    b.className='btn'; b.textContent='Log Out';
+    b.className='btn';b.style.marginTop='22px';b.textContent='Log Out';
     b.onclick=async()=>{await supabase.auth.signOut();location.href='index.html';};
-    o.appendChild(b);
+    o.append(h,p,b);
     document.body.appendChild(o);
     return;
   }
   if(isSuper&&document.body.dataset.page==='admin'){
     const host=document.querySelector('.dash-main');
-    if(!host||document.getElementById('tagLockBtn'))return;
+    if(!host||document.getElementById('tagLockPanel'))return;
     const wrap=document.createElement('div');
     wrap.className='panel';wrap.id='tagLockPanel';
-    wrap.innerHTML='<h2>Platform Lock</h2><p>Status: <strong>'+(lock.locked?'LOCKED - only you can enter':'OPEN - everyone can enter')+'</strong></p>';
-    const b=document.createElement('button');
-    b.className='btn '+(lock.locked?'primary':'');
-    b.id='tagLockBtn';
-    b.style.cssText='width:100%;padding:16px;font-size:18px;font-weight:800';
-    b.textContent=lock.locked?'UNLOCK PLATFORM':'LOCK PLATFORM';
-    b.onclick=async()=>{
-      const msg=lock.locked?'Unlock the platform for everyone?':'Lock the platform? Nobody except you will be able to enter.';
-      if(!confirm(msg))return;
-      b.disabled=true;
-      const {error}=await supabase.from('tag_platform_lock').update({locked:!lock.locked,updated_at:new Date().toISOString()}).eq('id',1);
-      if(error){alert(error.message);b.disabled=false;}
-      else{b.textContent='Done. Reloading...';setTimeout(()=>location.reload(),600);}
-    };
-    wrap.appendChild(b);host.prepend(wrap);
+    wrap.innerHTML='<h2>Platform Lock</h2><p>Only you, the Super Admin, can control these locks.</p>';
+    function section(title,status,btnText,msgValue,msgPlaceholder,onToggle,onSave){
+      const box=document.createElement('div');
+      box.style.cssText='border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin:12px 0';
+      const h=document.createElement('h3');h.textContent=title;
+      const st=document.createElement('p');st.innerHTML='Status: <strong>'+status+'</strong>';
+      const ta=document.createElement('textarea');
+      ta.rows=4;ta.style.cssText='width:100%;margin:8px 0';ta.value=msgValue||'';ta.placeholder=msgPlaceholder;
+      const save=document.createElement('button');save.className='btn';save.type='button';save.textContent='Save Message';
+      save.onclick=async()=>{save.disabled=true;const {error}=await onSave(ta.value.trim());if(error){alert(error.message);save.disabled=false;}else{save.textContent='Saved';setTimeout(()=>{save.textContent='Save Message';save.disabled=false;},1500);}};
+      const b=document.createElement('button');b.className='btn primary';b.type='button';
+      b.style.cssText='width:100%;padding:14px;font-size:16px;font-weight:800;margin-top:10px';
+      b.textContent=btnText;
+      b.onclick=async()=>{if(!confirm(btnText+'?'))return;b.disabled=true;const {error}=await onToggle();if(error){alert(error.message);b.disabled=false;}else{b.textContent='Done. Reloading...';setTimeout(()=>location.reload(),600);}};
+      box.append(h,st,ta,save,b);
+      return box;
+    }
+    wrap.appendChild(section(
+      'Weekend Lock (Saturday and Sunday)',
+      lock.weekend_lock?('ON - platform closes every Saturday and Sunday'+(isWeekend?' (closed right now)':'')):'OFF - platform stays open on weekends',
+      lock.weekend_lock?'TURN OFF WEEKEND LOCK':'TURN ON WEEKEND LOCK',
+      lock.weekend_message,defWeekend,
+      ()=>supabase.from('tag_platform_lock').update({weekend_lock:!lock.weekend_lock,updated_at:new Date().toISOString()}).eq('id',1),
+      v=>supabase.from('tag_platform_lock').update({weekend_message:v||null,updated_at:new Date().toISOString()}).eq('id',1)
+    ));
+    wrap.appendChild(section(
+      'Maintenance Lock',
+      lock.locked?'LOCKED - only you can enter':'OPEN - everyone can enter',
+      lock.locked?'UNLOCK PLATFORM':'LOCK PLATFORM FOR MAINTENANCE',
+      lock.maintenance_message,defMaint,
+      ()=>supabase.from('tag_platform_lock').update({locked:!lock.locked,updated_at:new Date().toISOString()}).eq('id',1),
+      v=>supabase.from('tag_platform_lock').update({maintenance_message:v||null,updated_at:new Date().toISOString()}).eq('id',1)
+    ));
+    host.prepend(wrap);
   }
 })();
 
