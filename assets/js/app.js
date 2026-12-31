@@ -1646,3 +1646,78 @@ setInterval(async()=>{
   panel.querySelector('#tagTxRefresh').onclick=load;
   load();
 },700);
+
+// TAG wallet sheet: flexible (earnings) vs deposit wallet, slides from top
+(function(){
+  if(document.body.dataset.page!=='dashboard')return;
+  var style=document.createElement('style');
+  style.textContent='#tagWalletWrap{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}'
+  +'#tagWalletWrap.open{opacity:1;pointer-events:auto}'
+  +'#tagWalletSheet{position:absolute;left:0;right:0;top:0;height:58vh;background:#0b1220;border-radius:0 0 22px 22px;transform:translateY(-105%);transition:transform .35s ease;padding:18px 16px;color:#fff;overflow-y:auto}'
+  +'#tagWalletWrap.open #tagWalletSheet{transform:translateY(0)}'
+  +'.twTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}'
+  +'.twTabs button{padding:12px;border:0;border-radius:12px;background:#1e293b;color:#cbd5e1;font-weight:800}'
+  +'.twTabs button.on{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff}'
+  +'.twAmt{font-size:34px;font-weight:900;text-align:center;margin:16px 0 4px}'
+  +'.twSub{text-align:center;color:#94a3b8;font-size:13px}'
+  +'.twBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}'
+  +'.twBtns button{padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:800;font-size:15px}';
+  document.head.appendChild(style);
+  var wrap=document.createElement('div');wrap.id='tagWalletWrap';
+  wrap.innerHTML='<div id="tagWalletSheet">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">My Wallet</b>'
+    +'<button id="twClose" style="width:32px;height:32px;border-radius:50%;border:0;background:#1e293b;color:#fff">✕</button></div>'
+    +'<div class="twTabs"><button id="twFlex" class="on">Flexible Wallet</button><button id="twDep">Deposit Wallet</button></div>'
+    +'<div class="twAmt" id="twAmt">₦0.00</div><div class="twSub" id="twSub"></div>'
+    +'<div class="twBtns"><button id="twRecharge">Recharge</button><button id="twWithdraw">Withdraw</button></div>'
+    +'</div>';
+  document.body.appendChild(wrap);
+  var tab='flex',flexAmt=0,depAmt=0;
+  var money=function(n){return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2});};
+  function render(){
+    wrap.querySelector('#twFlex').classList.toggle('on',tab==='flex');
+    wrap.querySelector('#twDep').classList.toggle('on',tab==='dep');
+    wrap.querySelector('#twAmt').textContent=money(tab==='flex'?flexAmt:depAmt);
+    wrap.querySelector('#twSub').textContent=tab==='flex'
+      ?'Earnings you can withdraw':'Your deposit after registration fee, plus approved withdrawals returned here';
+  }
+  async function load(){
+    if(!window.supabase)return;
+    var s=await supabase.auth.getSession();
+    var user=s.data&&s.data.session&&s.data.session.user;
+    if(!user)return;
+    var p=await supabase.from('profiles').select('wallet_balance,total_deposit').eq('id',user.id).single();
+    if(p.error||!p.data)return;
+    var w=await supabase.from('withdrawal_requests').select('amount,status').eq('user_id',user.id);
+    var withdrawn=(w.data||[]).filter(function(x){return String(x.status).toLowerCase()==='approved';})
+      .reduce(function(sum,x){return sum+Number(x.amount||0);},0);
+    var principal=Math.max(Number(p.data.total_deposit||0)-(Number(p.data.total_deposit||0)>0?5000:0),0);
+    depAmt=principal+withdrawn;
+    flexAmt=Math.max(Number(p.data.wallet_balance||0)-principal,0);
+    var stats=document.querySelectorAll('.stats strong');
+    if(stats[0])stats[0].textContent=money(flexAmt);
+    render();
+  }
+  function openDW(){
+    wrap.classList.remove('open');
+    var els=document.querySelectorAll('button,a,li,div');
+    for(var i=0;i<els.length;i++){
+      if(els[i].textContent.trim()==='Deposit & Withdraw'){els[i].click();return;}
+    }
+  }
+  wrap.querySelector('#twClose').onclick=function(){wrap.classList.remove('open');};
+  wrap.onclick=function(e){if(e.target===wrap)wrap.classList.remove('open');};
+  wrap.querySelector('#twFlex').onclick=function(){tab='flex';render();};
+  wrap.querySelector('#twDep').onclick=function(){tab='dep';render();};
+  wrap.querySelector('#twRecharge').onclick=openDW;
+  wrap.querySelector('#twWithdraw').onclick=openDW;
+  var tries=0;
+  var iv=setInterval(function(){
+    var card=document.querySelector('.stats .stat-card');
+    if(card){card.style.cursor='pointer';
+      card.onclick=function(){tab='flex';load();wrap.classList.add('open');};
+      clearInterval(iv);}
+    if(++tries>20)clearInterval(iv);
+  },500);
+  load();setInterval(load,8000);
+})();
