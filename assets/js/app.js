@@ -464,6 +464,17 @@ setInterval(async()=>{
       rj.className='btn'; rj.textContent='Reject Deposit'; rj.style.marginLeft='8px';
       rj.onclick=async()=>{if(!confirm('Reject this deposit? Make sure the money did not enter your account.'))return;rj.disabled=true;const {error:e}=await supabase.rpc('reject_deposit',{p_id:d.id});if(e){alert(e.message);rj.disabled=false;}else location.reload();};
       row.appendChild(rj);
+    }else if(d.status==='approved'){
+      const rm=document.createElement('button');
+      rm.className='btn'; rm.textContent='Remove Approved';
+      rm.style.cssText='background:#b91c1c;color:#fff;margin-top:8px';
+      rm.onclick=async()=>{
+        if(!confirm('Remove this approved deposit of NGN '+Number(d.amount).toLocaleString()+' for '+d.email+'? His balance and total deposit will reduce. Use this only if the alert did not enter your account.'))return;
+        rm.disabled=true;
+        const {error:e}=await supabase.rpc('reverse_approved_deposit',{p_id:d.id});
+        if(e){alert(e.message);rm.disabled=false;}else location.reload();
+      };
+      row.appendChild(document.createElement('br')); row.appendChild(rm);
     }
     list.appendChild(row);
   });
