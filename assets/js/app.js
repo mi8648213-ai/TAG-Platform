@@ -1470,3 +1470,66 @@ setInterval(()=>{
 
 // TAG keep only Super Admin link v2
 setInterval(()=>{document.getElementById('tagSuperAdminLink')?.remove();},500);
+
+// TAG admin organizer v1: group panels into sections, move nothing
+(function(){
+ if(document.body.dataset.page!=='admin')return;
+ let current='overview';
+ const groups=[
+  ['overview','🏠 Overview'],['members','👥 Members'],['money','💰 Money'],
+  ['vip','⭐ VIP & Tasks'],['content','🖼️ Content & Site'],
+  ['settings','⚙️ Settings'],['other','📂 Others'],['all','📋 All']
+ ];
+ function classify(p){
+  const id=p.id||'';
+  const h=(p.querySelector('h2')?.textContent||'').toLowerCase();
+  if(['superAdminPanel','tagMembersBox','tagAdminDeposits'].includes(id)||/members|administrator/.test(h))return 'members';
+  if(['bankAccountManager','tagDailyWitAdmin','tagWitAdmin'].includes(id)||/bank|withdraw|deposit/.test(h))return 'money';
+  if(['tagLevelsAdmin','tagTasksBox'].includes(id)||/vip levels|tasks|reward/.test(h))return 'vip';
+  if(['codeManager','tagImagesAdmin','tagPkgBox'].includes(id)||/content|code manager|site pictures|package|dashboard editor|business|flyer/.test(h))return 'content';
+  if(['tagRegBox','tagLockPanel'].includes(id)||/registration|platform lock|security/.test(h))return 'settings';
+  return 'other';
+ }
+ function panels(){
+  return [...document.querySelectorAll('.dash-main .panel')].filter(p=>
+   p.id!=='adminGate'&&p.id!=='tagAdminNav'&&
+   !p.parentElement.closest('.panel'));
+ }
+ function apply(){
+  panels().forEach(p=>{
+   if(p.classList.contains('hidden')){p.style.display='none';return;}
+   const g=classify(p);
+   p.style.display=(current==='all'||g===current)?'':'none';
+  });
+  document.querySelectorAll('#tagAdminNav button').forEach(b=>{
+   const on=b.dataset.g===current;
+   b.className='btn'+(on?' primary':'');
+   const n=b.dataset.g==='all'?panels().length:
+     panels().filter(p=>classify(p)===b.dataset.g).length;
+   b.textContent=b.dataset.label+(b.dataset.g==='overview'?'':' ('+n+')');
+  });
+ }
+ setInterval(()=>{
+  const content=document.getElementById('adminContent');
+  if(!content||content.classList.contains('hidden'))return;
+  if(!document.getElementById('tagAdminNav')){
+   const nav=document.createElement('div');
+   nav.id='tagAdminNav';nav.className='panel';
+   nav.innerHTML='<h2>Admin Sections</h2><p>Tap a section to see its tools.</p>';
+   const wrap=document.createElement('div');
+   wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+   groups.forEach(([g,label])=>{
+    const b=document.createElement('button');
+    b.className='btn';b.dataset.g=g;b.dataset.label=label;
+    b.style.cssText='padding:16px 8px;font-weight:800';
+    b.onclick=()=>{current=g;apply();
+     nav.scrollIntoView({behavior:'smooth',block:'start'});};
+    wrap.append(b);
+   });
+   nav.append(wrap);
+   const stats=content.querySelector('.stats');
+   if(stats)stats.after(nav);else content.prepend(nav);
+  }
+  apply();
+ },700);
+})();
