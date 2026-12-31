@@ -1565,3 +1565,84 @@ setInterval(()=>{document.getElementById('tagSuperAdminLink')?.remove();},500);
   apply();
  },700);
 })();
+
+// TAG admin: member details and all transactions
+setInterval(async()=>{
+  if(document.body.dataset.page!=='admin'||!supabase)return;
+  const host=document.getElementById('adminContent');
+  if(!host||document.getElementById('tagTxPanel'))return;
+  const panel=document.createElement('div');
+  panel.className='panel';panel.id='tagTxPanel';
+  panel.innerHTML='<h2>Deposit & Withdrawal Transactions</h2>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
+    +'<input id="tagTxQ" placeholder="Search name or phone" style="flex:1;min-width:160px">'
+    +'<button class="btn primary" data-txf="all">All</button>'
+    +'<button class="btn" data-txf="deposit">Deposits</button>'
+    +'<button class="btn" data-txf="withdrawal">Withdrawals</button>'
+    +'<button class="btn" id="tagTxRefresh">Refresh</button></div>'
+    +'<div id="tagTxSummary" style="margin:8px 0"></div>'
+    +'<div id="tagTxList">Loading...</div>';
+  host.appendChild(panel);
+  const list=panel.querySelector('#tagTxList');
+  const summary=panel.querySelector('#tagTxSummary');
+  const qInput=panel.querySelector('#tagTxQ');
+  let rows=[],filter='all';
+  const money=n=>'NGN '+Number(n||0).toLocaleString();
+  function render(){
+    const q=qInput.value.trim().toLowerCase();
+    const shown=rows.filter(r=>(filter==='all'||r.kind===filter)
+      &&(!q||(r.name+' '+r.phone).toLowerCase().includes(q)));
+    const depTotal=shown.filter(r=>r.kind==='deposit').reduce((s,r)=>s+Number(r.amount||0),0);
+    const witTotal=shown.filter(r=>r.kind==='withdrawal').reduce((s,r)=>s+Number(r.amount||0),0);
+    summary.textContent=shown.length+' transactions | Deposits: '+money(depTotal)+' | Withdrawals: '+money(witTotal);
+    list.innerHTML='';
+    if(!shown.length){list.textContent='No transactions found.';return;}
+    shown.slice(0,200).forEach(r=>{
+      const row=document.createElement('div');
+      row.style.cssText='padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0';
+      const top=document.createElement('div');
+      top.style.cssText='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap';
+      const left=document.createElement('b');
+      left.textContent=(r.kind==='deposit'?'Deposit':'Withdrawal')+' - '+r.name;
+      const right=document.createElement('b');
+      right.textContent=money(r.amount);
+      right.style.color=r.kind==='deposit'?'#15803d':'#b91c1c';
+      top.append(left,right);
+      const sub=document.createElement('div');
+      sub.style.cssText='color:#475569;font-size:13px;margin-top:4px';
+      sub.textContent=[r.phone,r.status,r.detail,
+        r.created_at?new Date(r.created_at).toLocaleString():''].filter(Boolean).join(' | ');
+      row.append(top,sub);
+      list.appendChild(row);
+    });
+  }
+  async function load(){
+    list.textContent='Loading...';
+    const [pRes,dRes,wRes]=await Promise.all([
+      supabase.from('profiles').select('id,full_name,phone'),
+      supabase.from('deposit_requests').select('*').order('created_at',{ascending:false}).limit(200),
+      supabase.from('withdrawal_requests').select('*').order('created_at',{ascending:false}).limit(200)
+    ]);
+    const err=pRes.error||dRes.error||wRes.error;
+    if(err){list.textContent='Could not load: '+err.message;return;}
+    const people={};
+    (pRes.data||[]).forEach(p=>people[p.id]={name:p.full_name||'No name',phone:p.phone||''});
+    const person=id=>people[id]||{name:'Unknown member',phone:''};
+    rows=[
+      ...(dRes.data||[]).map(d=>({kind:'deposit',amount:d.amount,status:d.status,
+        detail:d.reference?'Ref: '+d.reference:'',created_at:d.created_at,...person(d.user_id)})),
+      ...(wRes.data||[]).map(w=>({kind:'withdrawal',amount:w.amount,status:w.status,
+        detail:[w.bank_name,w.account_number].filter(Boolean).join(' '),
+        created_at:w.created_at,...person(w.user_id)}))
+    ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    render();
+  }
+  panel.querySelectorAll('[data-txf]').forEach(b=>b.onclick=()=>{
+    filter=b.dataset.txf;
+    panel.querySelectorAll('[data-txf]').forEach(x=>x.classList.toggle('primary',x===b));
+    render();
+  });
+  qInput.addEventListener('input',render);
+  panel.querySelector('#tagTxRefresh').onclick=load;
+  load();
+},700);
