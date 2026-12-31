@@ -550,7 +550,9 @@ setInterval(async()=>{
 // TAG member history: my deposits and withdrawals with status
 setInterval(async()=>{
   const dw=document.getElementById('tagDW');
-  if(!dw||document.getElementById('tagHistory'))return;
+  const hist=document.getElementById('tagHistory');
+  if(!dw)return;
+  if(hist){if(dw.contains(hist)||dw.nextElementSibling!==hist)dw.after(hist);return;}
   const {data:{user}}=await supabase.auth.getUser();
   if(!user)return;
   const panel=document.createElement('div');
@@ -1382,9 +1384,10 @@ function tagTasksMember(){
  const money=v=>'₦'+Number(v||0).toLocaleString();
  const fmt=v=>v?new Date(v).toLocaleString():'-';
  const icon=document.getElementById('tagTasksIcon')||document.createElement('a');
+ if(icon.dataset.ready)return; icon.dataset.ready='1';
  icon.id='tagTasksIcon';icon.href='#tagTasks';icon.className=pkg.className;
  icon.innerHTML='<span style="font-size:20px;line-height:1">📋</span><span>Tasks</span>';icon.style='';
- if(!icon.isConnected)pkg.after(icon);
+ pkg.after(icon);
  icon.addEventListener('click',async e=>{
   e.preventDefault();e.stopPropagation();
   document.getElementById('tagTasksView')?.remove();
@@ -1395,11 +1398,14 @@ function tagTasksMember(){
   view.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'});
   view.querySelector('#ttClose').onclick=()=>view.remove();
   const body=view.querySelector('#ttBody');
-  const {data:{user}}=await supabase.auth.getUser();
-  const {data:profile}=await supabase.from('profiles').select('*').eq('id',user.id).single();
+  const {data:{session}}=await supabase.auth.getSession();
+  const user=session?.user; if(!user){body.innerHTML='<p>Please log in again.</p>';return;}
+  const [{data:profile},{data:claims}]=await Promise.all([
+   supabase.from('profiles').select('*').eq('id',user.id).single(),
+   supabase.from('tag_task_claims').select('task_id').eq('user_id',user.id)
+  ]);
   const vip=parseInt(String(profile?.vip_level||profile?.vip||profile?.level||1).replace(/\D/g,''))||1;
   const {data:tasks}=await supabase.from('tag_tasks').select('*').eq('is_active',true).eq('vip_level',vip).order('created_at',{ascending:false});
-  const {data:claims}=await supabase.from('tag_task_claims').select('task_id').eq('user_id',user.id);
   const claimed=new Set((claims||[]).map(c=>c.task_id));
   const mine=(tasks||[]).filter(t=>!claimed.has(t.id));
   if(!mine.length){
@@ -1429,7 +1435,7 @@ function tagTasksMember(){
   };
  });
 }
-setTimeout(tagTasksMember,1200);
+tagTasksMember();setInterval(tagTasksMember,300);
 
 // TAG remove duplicate platform name outside header brand
 setInterval(()=>{
