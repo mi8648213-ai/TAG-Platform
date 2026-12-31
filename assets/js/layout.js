@@ -31,8 +31,8 @@ if(h&&h.textContent.indexOf('Deposit Funds')<0)h.textContent='Deposit Funds';
 var tc=document.querySelectorAll('.stat-card')[2];
 if(tc&&!tc.dataset.click){tc.dataset.click=1;tc.style.cursor='pointer';tc.onclick=function(){var a=document.querySelector('aside a[href="#tagReferralBox"]');if(a)a.click();};}
 var nav=document.querySelectorAll('aside a');
-var labels=[['🏠','Home'],['▦','Package'],['🔗','Referral'],['💼','Business'],['🖼️','Flyer'],['👤','Profile']];
-nav.forEach(function(a,i){if(labels[i])a.innerHTML='<span class="nav-ico">'+labels[i][0]+'</span>'+labels[i][1];});
+var labels={'#top':['🏠','Home'],'#tagDW':['▦','Package'],'#tagTasks':['📋','Tasks'],'#tagReferralBox':['🔗','Referral'],'#tagBusiness':['💼','Business'],'#tagFlyer':['🖼️','Flyer'],'#profilePanel':['👤','Profile']};
+nav.forEach(function(a){var l=labels[a.getAttribute('href')];if(l){var html='<span class="nav-ico">'+l[0]+'</span>'+l[1];if(a.innerHTML!==html)a.innerHTML=html;}});
 }
 var n=0;var t=setInterval(function(){arrange();if(++n>12)clearInterval(t);},600);
 })();
