@@ -1649,7 +1649,7 @@ setInterval(async()=>{
 
 // TAG wallet sheet: flexible (earnings) vs deposit wallet, slides from top
 (function(){
-  if(document.body.dataset.page!=='dashboard')return;
+  if(document.body.dataset.page!=='member')return;
   var style=document.createElement('style');
   style.textContent='#tagWalletWrap{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}'
   +'#tagWalletWrap.open{opacity:1;pointer-events:auto}'
@@ -1682,7 +1682,7 @@ setInterval(async()=>{
       ?'Earnings you can withdraw':'Your deposit after registration fee, plus approved withdrawals returned here';
   }
   async function load(){
-    if(!window.supabase)return;
+    if(!supabase)return;
     var s=await supabase.auth.getSession();
     var user=s.data&&s.data.session&&s.data.session.user;
     if(!user)return;
