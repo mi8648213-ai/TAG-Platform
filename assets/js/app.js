@@ -428,7 +428,7 @@ setInterval(async()=>{
   const dailyPanel=claim.closest('.panel');
   const tabRow=dw.querySelector('div');
   const rewBtn=document.createElement('button');
-  rewBtn.className='btn'; rewBtn.id='tagTabRew'; rewBtn.style.flex='1'; rewBtn.textContent='Reward';
+  rewBtn.className='btn'; rewBtn.id='tagTabRew'; rewBtn.style.flex='1'; rewBtn.textContent='VIP Level';
   tabRow.appendChild(rewBtn);
   const box=document.createElement('div');
   box.id='tagRewBox'; box.style.display='none';
@@ -1655,7 +1655,7 @@ setInterval(async()=>{
   +'#tagWalletWrap.open{opacity:1;pointer-events:auto}'
   +'#tagWalletSheet{position:absolute;left:0;right:0;top:0;height:94vh;background:#0b1220;border-radius:0 0 22px 22px;transform:translateY(-105%);transition:transform .35s ease;padding:18px 16px;color:#fff;overflow-y:auto}'
   +'#tagWalletWrap.open #tagWalletSheet{transform:translateY(0)}'
-  +'#twDW{margin-top:16px}#twDW .panel{display:block!important;margin:0;background:#fff;color:#111;border-radius:16px;padding:16px}'
+  +'#twDW{margin-top:16px}#twDW .btn{white-space:nowrap;font-size:14px;padding-left:6px;padding-right:6px}#twDW .panel{display:block!important;margin:0;background:#fff;color:#111;border-radius:16px;padding:16px}'
   +'.twTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}'
   +'.twTabs button{padding:12px;border:0;border-radius:12px;background:#1e293b;color:#cbd5e1;font-weight:800}'
   +'.twTabs button.on{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff}'
