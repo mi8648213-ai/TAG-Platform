@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TAG Member Dashboard</title><link rel="stylesheet" href="assets/css/style.css?v=8"></head>
+<body class="dash" data-page="member">
+<header class="top">
+  <div class="brand"><div class="logo">TAG</div><div><b>TAG Platform</b><small>Member Dashboard</small></div></div>
+  <div class="header-actions"><a href="admin.html" id="adminTopLink" class="btn primary" style="display:none;padding:8px 14px">Admin</a>
+    <button class="icon-btn" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="dot"></i></button>
+    <button class="icon-btn" id="signOut" type="button" title="Sign out" aria-label="Profile and sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button>
+  </div>
+</header>
+<main class="dashboard" id="top">
+<aside>
+  <a class="active" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span>Home</span></a>
+  <a href="#tagDW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg><span>Package</span></a>
+  <a href="#tagReferralBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 5.9M17.5 14.7c2.4.6 4 2.3 4 5.3"/></svg><span>Team</span></a>
+  <a href="#tagBusiness"><span>Business</span></a>
+  <a href="#tagFlyer"><span>Flyer</span></a>
+  <a href="#profilePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Profile</span></a>
+  <a href="admin.html" id="adminNavLink" style="display:none"><span>Admin</span></a>
+</aside>
+<section class="dash-main">
+  <div id="authGate" class="panel">Checking your secure account…</div>
+  <div class="welcome">
+    <span class="welcome-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-7-4 16-5-6-9-3z"/><path d="M11.6 16.8A3 3 0 1 1 8.2 13.4"/></svg></span>
+    <div><h1>Welcome, <span id="memberName">Member</span></h1><p>Welcome. Check your daily reward below.</p><p id="memberEmail" class="welcome-email"></p></div>
+  </div>
+  <div class="stats">
+    <div class="stat-card"><span class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span><small>Balance</small><strong>₦0.00</strong><em>Available</em></div>
+    <div class="stat-card"><span class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8H7.5a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8zM12 8h4.5a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8z"/></svg></span><small>Package</small><strong>0</strong><em>Current level</em></div>
+    <div class="stat-card"><span class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 5.9M17.5 14.7c2.4.6 4 2.3 4 5.3"/></svg></span><small>Team</small><strong>0</strong><em>Members</em></div>
+  </div>
+  <span id="dashRef" hidden>—</span>
+  <div class="panel" id="profilePanel"><h2>Account Information</h2><p>Your account details are loaded from the TAG database. Your VIP level is calculated automatically from your total approved deposits. When your total deposit increases or decreases, your VIP level updates automatically.</p></div>
+  <div class="panel"><h2>Important Notice</h2><p>Only pay into the official bank account shown on the Deposit page, and always keep your receipt. Your deposit will reflect after admin approval. Do not pay any person outside this platform.</p></div>
+</section>
+</main>
+<script type="module" src="assets/js/app.js?v=123"></script>
+<script src="assets/js/layout.js?v=5"></script><script src="assets/js/sheet.js?v=2"></script></body></html>
