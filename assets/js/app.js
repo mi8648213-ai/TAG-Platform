@@ -552,7 +552,7 @@ setInterval(async()=>{
   const dw=document.getElementById('tagDW');
   const hist=document.getElementById('tagHistory');
   if(!dw)return;
-  if(hist){if(dw.contains(hist)||dw.nextElementSibling!==hist)dw.after(hist);return;}
+  if(hist){if(dw.contains(hist))dw.after(hist);return;}
   const {data:{user}}=await supabase.auth.getUser();
   if(!user)return;
   const panel=document.createElement('div');

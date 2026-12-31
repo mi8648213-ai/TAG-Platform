@@ -20,7 +20,8 @@ b.innerHTML='<strong>TAG</strong><small>Platform</small>';
 logo.after(b);}
 }
 if(!ann.querySelector('.ann-badge')){var bd=document.createElement('div');bd.className='ann-badge';bd.textContent='📣 ANNOUNCEMENT';ann.prepend(bd);}
-var order=[ann,stats,ref,daily,dw];
+var hist=document.getElementById('tagHistory');
+var order=[ann,stats,ref,daily,dw,hist];
 var mark=document.getElementById('tagOrderMark');
 if(!mark){mark=document.createElement('div');mark.id='tagOrderMark';mark.style.display='none';ann.before(mark);}
 var anchor=mark;
