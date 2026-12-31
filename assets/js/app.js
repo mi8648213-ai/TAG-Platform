@@ -227,6 +227,17 @@ const tagDailyCodes=[
 {lang:'HTML',code:"<h1>TAG Platform</h1>"},
 {lang:'CSS',code:".tag { color: green; }"},
 {lang:'JavaScript',code:"let level = 1;\nlevel++;\nconsole.log(level);"}];
+window.tagDepositAllowed=async(session,msg)=>{
+  let limit=1;
+  try{const {data}=await supabase.from('tag_dashboard_settings').select('config').eq('id',1).single();
+  limit=Math.max(1,parseInt(data?.config?.deposit_daily_limit)||1);}catch(e){}
+  const start=new Date();start.setHours(0,0,0,0);
+  const {count,error}=await supabase.from('deposit_requests').select('id',{count:'exact',head:true})
+    .eq('user_id',session.user.id).neq('status','rejected').gte('created_at',start.toISOString());
+  if(error){msg.textContent='Could not check deposit limit: '+error.message;return false;}
+  if((count||0)>=limit){msg.textContent="You have reached today's deposit limit ("+limit+"). Try again tomorrow.";return false;}
+  return true;
+};
 async function tagExtraDashboard(){
   const refEl=document.getElementById('dashRef');
   if(!refEl||refEl.textContent.trim()==='—'||document.getElementById('tagExtra')){setTimeout(tagExtraDashboard,700);return;}
@@ -252,6 +263,7 @@ async function tagExtraDashboard(){
     const reference=document.getElementById('tagDepRef').value.trim();
     if(!amount||amount<100||!reference){msg.textContent='Enter amount (minimum 100) and payment reference.';return;}
     const {data:{session}}=await supabase.auth.getSession();
+    if(!await window.tagDepositAllowed(session,msg))return;
     const {error}=await supabase.from('deposit_requests').insert({user_id:session.user.id,amount,reference});
     msg.textContent=error?('Could not submit: '+error.message):'Deposit submitted. Status: pending admin confirmation.';
   };
@@ -390,6 +402,7 @@ setInterval(()=>{
     const reference=document.getElementById('tagDepRef').value.trim();
     if(!amount||amount<100||!reference){msg.textContent='Enter amount (minimum 100) and payment reference.';return;}
     const {data:{session}}=await supabase.auth.getSession();
+    if(!await window.tagDepositAllowed(session,msg))return;
     const {error}=await supabase.from('deposit_requests').insert({user_id:session.user.id,amount,reference});
     msg.textContent=error?('Could not submit: '+error.message):'Deposit submitted. Status: pending admin confirmation.';
   };
@@ -748,6 +761,8 @@ async function tagInitDashboardEditor(){
       <label>Deposit button text</label>
       <input name="deposit_button" maxlength="40">
       <label><input type="checkbox" name="deposit_on"> Show deposit panel</label>
+      <label>Deposits per day (per member)</label>
+      <input name="deposit_daily_limit" type="number" min="1" max="20" value="1">
       <label>Manager button text</label>
       <input name="manager_text" maxlength="40">
       <label>Manager link</label>
@@ -762,7 +777,7 @@ async function tagInitDashboardEditor(){
   const form = panel.querySelector('#dashboardEditorForm');
   const status = panel.querySelector('#dashboardEditorStatus');
   const defaults = {announcement_on:false,referral_on:true,daily_on:true,
-    deposit_on:true,manager_on:true};
+    deposit_on:true,manager_on:true,deposit_daily_limit:1};
   try{
     const {data} = await supabase.from('tag_dashboard_settings')
       .select('config').eq('id',1).single();
