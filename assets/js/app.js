@@ -564,13 +564,13 @@ setInterval(async()=>{
   const dw=document.getElementById('tagDW');
   const hist=document.getElementById('tagHistory');
   if(!dw)return;
-  if(hist){if(dw.contains(hist))dw.after(hist);return;}
+  if(hist){var q=document.querySelector('.tagQuick');if(q&&!hist.closest('main'))q.after(hist);return;}
   const {data:{user}}=await supabase.auth.getUser();
   if(!user)return;
   const panel=document.createElement('div');
   panel.className='panel'; panel.id='tagHistory';
   panel.innerHTML='<h2>My History</h2><h3>Deposits</h3><div id="tagHistDep">Loading...</div><h3>Withdrawals</h3><div id="tagHistWit">Loading...</div>';
-  dw.after(panel);
+  (document.querySelector('.tagQuick')||document.querySelector('.stats')||dw).after(panel);
   const depBox=document.getElementById('tagHistDep');
   const witBox=document.getElementById('tagHistWit');
   const {data:deps,error:de}=await supabase.from('deposit_requests').select('amount,reference,status,created_at').eq('user_id',user.id).neq('status','rejected').order('created_at',{ascending:false}).limit(20);
