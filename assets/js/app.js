@@ -246,10 +246,9 @@ async function tagExtraDashboard(){
   const today=tagDailyCodes[new Date().getDay()];
   const box=document.createElement('div');box.id='tagExtra';
   box.innerHTML=`<div class="panel" id="tagReferralBox"><h2>My Referral Link</h2><p>Share this link. Unlimited people can create a TAG account with it.</p><input id="tagRefLink" readonly style="width:100%;padding:12px;margin:8px 0" value="${link}"><button class="btn primary" id="tagCopyLink">Copy Link</button> <button class="btn" id="tagShareLink">Share Link</button></div>
-  <div class="panel"><h2>Daily Programming Reward</h2><p>Today's ${today.lang} code:</p><pre style="white-space:pre-wrap;background:#172033;color:#fff;padding:14px;border-radius:10px"></pre><button class="btn primary" id="tagClaim">Claim Daily Reward</button><p id="tagClaimMsg"></p></div>
+  <div class="panel"><h2>Daily Programming Reward</h2><button class="btn primary" id="tagClaim">Claim Daily Reward</button><p id="tagClaimMsg"></p></div>
   <div class="panel"><h2>Deposit</h2><p>Enter amount and payment reference. Admin will confirm it before your wallet is credited.</p><input id="tagDepAmount" type="number" min="100" placeholder="Amount e.g. 1000" style="width:100%;padding:12px;margin:6px 0"><input id="tagDepRef" placeholder="Payment reference / sender name" style="width:100%;padding:12px;margin:6px 0"><button class="btn primary" id="tagDeposit">Submit Deposit</button><p id="tagDepMsg"></p></div>`;
   document.querySelector('.stats')?.after(box);
-  box.querySelector('pre').textContent=today.code;
   document.getElementById('tagCopyLink').onclick=()=>window.copyText(link);
   document.getElementById('tagShareLink').onclick=async()=>{if(navigator.share)await navigator.share({title:'Join TAG',text:'Create your TAG account',url:link});else window.copyText(link);};
   document.getElementById('tagClaim').onclick=async()=>{
