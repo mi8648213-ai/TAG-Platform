@@ -1791,7 +1791,7 @@ setInterval(async()=>{
 document.addEventListener('click',async e=>{
  const up=e.target.closest('#tagUpgradeCard');
  const team=e.target.closest('.stat-card')?.querySelector('#tagTeamCount');
- if(!up&&!team)return;
+ return;
  e.stopPropagation();e.stopImmediatePropagation();
  if(up){
   const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Upgrade Level');
@@ -1810,5 +1810,39 @@ document.addEventListener('click',async e=>{
   p.style.cssText='display:block;background:#fff;border-radius:20px;padding:18px;margin:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)';
   p.innerHTML='<h3 style="margin:0 0 6px">My Team Members ('+data.length+')</h3><p style="margin:0 0 10px">✅ VIP Active: <b>'+data.filter(m=>m.is_vip).length+'</b> &nbsp; ⏳ Registered: <b>'+data.filter(m=>!m.is_vip).length+'</b></p>'+data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#0b1e3f;color:#fff;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+(m.full_name||'Member')+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.joined_at)+'</small></span>'+(m.is_vip?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">✅ VIP Active</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">⏳ Registered</span>')+'</div>').join('');
   setTimeout(()=>window.scrollTo({top:p.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'}),300);
+ }
+},true);
+
+// TAG top sheet: slides down from top, covers half screen
+function tagSheet(title){
+ document.getElementById('tagSheet')?.remove();
+ const o=document.createElement('div');o.id='tagSheet';
+ o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-start';
+ o.innerHTML='<div style="background:#0a1730;color:#fff;width:100%;max-height:55vh;overflow:auto;border-radius:0 0 28px 28px;padding:22px 18px 30px;animation:tagDown .35s ease"><style>@keyframes tagDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}</style><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">'+title+'</h2><button id="tagSheetClose" style="width:42px;height:42px;border:0;border-radius:50%;background:#1c2b47;color:#fff;font-size:20px">✕</button></div><div id="tagSheetBody" style="margin-top:16px"></div></div>';
+ document.body.append(o);
+ const close=()=>{const b=document.getElementById('tagSheetBody');const moved=b?.firstElementChild;
+  if(moved?.dataset.tagHome){document.getElementById(moved.dataset.tagHome)?.append(moved);}o.remove();};
+ o.onclick=e=>{if(e.target===o)close();};
+ o.querySelector('#tagSheetClose').onclick=close;
+ return o.querySelector('#tagSheetBody');
+}
+document.addEventListener('click',async e=>{
+ const up=e.target.closest('#tagUpgradeCard');
+ const team=e.target.closest('.stat-card')?.querySelector('#tagTeamCount');
+ if(!up&&!team)return;
+ e.stopPropagation();e.stopImmediatePropagation();
+ if(up){
+  const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Upgrade Level');
+  const body=tagSheet('Current Level');
+  if(h){const box=h.parentElement;if(!box.parentElement.id)box.parentElement.id='tagUpgradeHome';
+   box.dataset.tagHome=box.parentElement.id;box.style.display='block';body.append(box);}
+ }
+ if(team){
+  const body=tagSheet('Team Members');
+  body.innerHTML='<p>Loading...</p>';
+  const {data}=await supabase.rpc('my_team');if(!data){body.innerHTML='<p>Could not load members.</p>';return;}
+  document.getElementById('tagTeamCount').textContent=data.length;
+  const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+  body.innerHTML='<p style="margin:0 0 12px">Total Joined: <b>'+data.length+'</b> &nbsp; ✅ VIP Active: <b>'+data.filter(m=>m.is_vip).length+'</b> &nbsp; ⏳ Registered: <b>'+data.filter(m=>!m.is_vip).length+'</b></p>'+(data.length?data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#12244a;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+(m.full_name||'Member')+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.joined_at)+'</small></span>'+(m.is_vip?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700">✅ VIP Active</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700">⏳ Registered</span>')+'</div>').join(''):'<p>No team members yet.</p>');
  }
 },true);
