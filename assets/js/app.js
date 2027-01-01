@@ -1768,11 +1768,11 @@ document.addEventListener('click',e=>{
   const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Upgrade Level');
   const t=h?h.parentElement:document.body;
   t.style.display='block';
-  setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),50);
+  setTimeout(()=>{(h||t).scrollIntoView({behavior:'smooth',block:'start'});},300);
  }
  if(e.target.closest('.stat-card')&&e.target.closest('.stat-card').querySelector('#tagTeamCount')){
   const p=document.getElementById('tagTeamNames');
-  if(p){p.style.display=p.style.display==='none'?'block':'none';p.scrollIntoView({behavior:'smooth'});}
+  if(p){p.style.display='block';setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'start'}),300);}
  }
 });
 setInterval(async()=>{
@@ -1782,7 +1782,7 @@ setInterval(async()=>{
  if(error||!data){c.dataset.loaded='';return;}
  c.textContent=data.length;
  let p=document.getElementById('tagTeamNames');
- if(!p){p=document.createElement('div');p.id='tagTeamNames';p.style.display='none';
+ if(!p){p=document.createElement('div');p.id='tagTeamNames';p.style.cssText='display:none;background:#fff;border-radius:16px;padding:16px;margin:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)';
   c.closest('.stat-card').parentElement.after(p);}
  p.innerHTML='<h3>My Team Members ('+data.length+')</h3>'+(data.length?data.map(m=>'<p><b>'+(m.full_name||'Member')+'</b>'+(m.is_vip?' ✅ VIP Active':' ⏳ Registered')+'</p>').join(''):'<p>No team members yet.</p>');
 },1000);
