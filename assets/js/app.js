@@ -1817,16 +1817,16 @@ document.addEventListener('click',async e=>{
 function tagSheet(title){
  document.getElementById('tagSheet')?.remove();
  const o=document.createElement('div');o.id='tagSheet';
- o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-start';
- o.innerHTML='<div style="background:#0a1730;color:#fff;width:100%;max-height:55vh;overflow:auto;border-radius:0 0 28px 28px;padding:22px 18px 30px;animation:tagDown .35s ease"><style>@keyframes tagDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}</style><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">'+title+'</h2><button id="tagSheetClose" style="width:42px;height:42px;border:0;border-radius:50%;background:#1c2b47;color:#fff;font-size:20px">✕</button></div><div id="tagSheetBody" style="margin-top:16px"></div></div>';
- document.body.append(o);
+ o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end';
+ o.innerHTML='<div style="background:#0a1730;color:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px 18px 30px;animation:tagDown .35s ease"><style>@keyframes tagDown{from{transform:translateY(100%)}to{transform:translateY(0)}}</style><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">'+title+'</h2><button id="tagSheetClose" style="width:42px;height:42px;border:0;border-radius:50%;background:#1c2b47;color:#fff;font-size:20px">✕</button></div><div id="tagSheetBody" style="margin-top:16px"></div></div>';
+ ['tagReferralBox','tagTeamNames'].forEach(id=>{const x=document.getElementById(id);if(x)x.style.display='none';});document.body.append(o);
  const close=()=>{const b=document.getElementById('tagSheetBody');const moved=b?.firstElementChild;
   if(moved?.dataset.tagHome){document.getElementById(moved.dataset.tagHome)?.append(moved);}o.remove();};
  o.onclick=e=>{if(e.target===o)close();};
  o.querySelector('#tagSheetClose').onclick=close;
  return o.querySelector('#tagSheetBody');
 }
-document.addEventListener('click',async e=>{
+document.addEventListener('pointerdown',async e=>{
  const up=e.target.closest('#tagUpgradeCard');
  const team=e.target.closest('.stat-card')?.querySelector('#tagTeamCount');
  if(!up&&!team)return;
