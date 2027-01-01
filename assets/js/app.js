@@ -1761,3 +1761,28 @@ document.addEventListener('click',e=>{
  const box=document.getElementById('tagReferralBox');
  if(box){box.style.display='block';box.scrollIntoView({behavior:'smooth'});}
 });
+
+// TAG fix: Current Level scroll + Team count and member names
+document.addEventListener('click',e=>{
+ if(e.target.closest('#tagUpgradeCard')){
+  const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Upgrade Level');
+  const t=h?h.parentElement:document.body;
+  t.style.display='block';
+  setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),50);
+ }
+ if(e.target.closest('.stat-card')&&e.target.closest('.stat-card').querySelector('#tagTeamCount')){
+  const p=document.getElementById('tagTeamNames');
+  if(p){p.style.display=p.style.display==='none'?'block':'none';p.scrollIntoView({behavior:'smooth'});}
+ }
+});
+setInterval(async()=>{
+ const c=document.getElementById('tagTeamCount');
+ if(!c||c.dataset.loaded)return; c.dataset.loaded='1';
+ const {data,error}=await supabase.rpc('my_team');
+ if(error||!data){c.dataset.loaded='';return;}
+ c.textContent=data.length;
+ let p=document.getElementById('tagTeamNames');
+ if(!p){p=document.createElement('div');p.id='tagTeamNames';p.style.display='none';
+  c.closest('.stat-card').parentElement.after(p);}
+ p.innerHTML='<h3>My Team Members ('+data.length+')</h3>'+(data.length?data.map(m=>'<p><b>'+(m.full_name||'Member')+'</b>'+(m.is_vip?' ✅ VIP Active':' ⏳ Registered')+'</p>').join(''):'<p>No team members yet.</p>');
+},1000);
