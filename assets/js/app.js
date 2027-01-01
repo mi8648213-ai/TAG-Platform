@@ -313,7 +313,7 @@ async function tagLevels(){
   const total=(deps||[]).reduce((s,d)=>s+Number(d.amount),0);
   const mine=[...levels].reverse().find(l=>l.is_open&&l.price<=total);
   const box=document.createElement('div');box.id='tagLevelsBox';box.className='panel';
-  box.innerHTML='<h2>Upgrade Level</h2><p>Your approved deposit: <b>'+money(total)+'</b>'+(mine?' | Your VIP Level: <b>VIP '+mine.level+'</b> | Daily Reward: <b>'+money(mine.daily_reward)+'</b>':' | You have no VIP level yet. VIP 1 starts at '+money(15000)+'.')+'</p>'+levels.map(l=>'<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0;'+(mine&&mine.level===l.level?'background:#e8f7ee;font-weight:700':'')+'"><span>VIP '+l.level+' - '+money(l.price)+'</span><span>'+money(l.daily_reward)+' / day</span><span>'+(l.is_open?(mine&&mine.level===l.level?'Your VIP Level':(l.price>total?'<button class="btn primary" data-upgrade="'+l.level+'" data-amount="'+(l.price-total)+'">Upgrade +'+money(l.price-total)+'</button>':'Open')):'Closed / Coming Soon')+'</span></div>').join('');
+  const cl=document.getElementById('tagCurrentLevel'); if(cl)cl.textContent=mine?('VIP '+mine.level):'None'; box.innerHTML='<h2>Upgrade Level</h2><p>Your approved deposit: <b>'+money(total)+'</b>'+(mine?' | Your VIP Level: <b>VIP '+mine.level+'</b> | Daily Reward: <b>'+money(mine.daily_reward)+'</b>':' | You have no VIP level yet. VIP 1 starts at '+money(15000)+'.')+'</p>'+levels.map(l=>'<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0;'+(mine&&mine.level===l.level?'background:#e8f7ee;font-weight:700':'')+'"><span>VIP '+l.level+' - '+money(l.price)+'</span><span>'+money(l.daily_reward)+' / day</span><span>'+(l.is_open?(mine&&mine.level===l.level?'Your VIP Level':(l.price>total?'<button class="btn primary" data-upgrade="'+l.level+'" data-amount="'+(l.price-total)+'">Upgrade +'+money(l.price-total)+'</button>':'Open')):'Closed / Coming Soon')+'</span></div>').join('');
   box.style.display='none';
   btn.closest('.panel').before(box);
   const card=document.getElementById('tagUpgradeCard');
@@ -900,7 +900,7 @@ setInterval(async()=>{
  const list=document.createElement('div');list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members</h3><p>Loading...</p>';box.append(list);
  const {data,error}=await supabase.rpc('my_team');
  if(error){list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members</h3><p>'+error.message+'</p>';return;}
- const cards=document.querySelectorAll('.stat-card strong'); if(cards[2])cards[2].textContent=data.length;
+ const tc=document.getElementById('tagTeamCount'); if(tc)tc.textContent=data.length;
  const vip=data.filter(m=>m.is_vip).length;
  const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
  list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members ('+data.length+')</h3><p style="margin:0 0 10px">✅ VIP Active: <b>'+vip+'</b> &nbsp; ⏳ Registered: <b>'+(data.length-vip)+'</b></p>'+(data.length?data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#0b1e3f;color:#fff;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+(m.full_name||'Member')+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.joined_at)+'</small></span>'+(m.is_vip?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">✅ VIP Active</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">⏳ Registered</span>')+'</div>').join(''):'<p>No team members yet. Share your referral link to invite people.</p>');
@@ -1752,3 +1752,12 @@ setInterval(async()=>{
   },500);
   load();setInterval(load,8000);
 })();
+
+
+// TAG: tap Team card -> show member names
+document.addEventListener('click',e=>{
+ const card=e.target.closest('.stat-card');
+ if(!card||!card.querySelector('#tagTeamCount'))return;
+ const box=document.getElementById('tagReferralBox');
+ if(box){box.style.display='block';box.scrollIntoView({behavior:'smooth'});}
+});
