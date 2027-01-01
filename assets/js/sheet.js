@@ -1,6 +1,6 @@
 (function(){
 var MAP={'Deposit & Withdraw':'dw','My History':'history','My Referral Link':'team','VIP Levels':'package','Account Information':'profile'};
-var TITLES={dw:'Deposit & Withdraw',history:'My History',team:'My Team',package:'Package',profile:'Profile',business:'Business',flyer:'Flyer'};
+var TITLES={dw:'Deposit & Withdraw',history:'My History',team:'My Team',package:'Package',profile:'Profile',business:'Business',level:'Current Level',members:'Team Members',flyer:'Flyer'};
 var style=document.createElement('style');
 style.textContent='#tagSheetWrap{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}#tagSheetWrap.open{opacity:1;pointer-events:auto}#tagSheet{position:absolute;left:0;right:0;bottom:0;height:74vh;background:#0b1220;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .3s ease;display:flex;flex-direction:column;overflow:hidden}#tagSheetWrap.open #tagSheet{transform:translateY(0)}#tagSheetHead{padding:10px 16px 8px;text-align:center;flex:none;touch-action:none}#tagSheetHandle{width:44px;height:5px;border-radius:99px;background:#475569;margin:0 auto 8px}#tagSheetTitle{color:#fff;font-weight:800;font-size:17px}#tagSheetClose{position:absolute;right:14px;top:12px;width:32px;height:32px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:16px}#tagSheetBody{overflow-y:auto;padding:6px 14px 90px;-webkit-overflow-scrolling:touch}#tagSheetBody .panel{display:block!important;margin:0}.tagQuick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.tagQuick button{padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:800;font-size:15px}';
 document.head.appendChild(style);
@@ -16,6 +16,8 @@ function keyOf(p){
  if(p.id==='tagReferralBox')return'team';
  if(p.id==='tagBusiness')return'business';
  if(p.id==='tagFlyer')return'flyer';
+ if(p.id==='tagLevelsBox')return'level';
+ if(p.id==='tagAllMembers')return'members';
  var h=p.querySelector('h2');if(!h)return null;
  return MAP[h.textContent.trim()]||null;
 }

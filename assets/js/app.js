@@ -906,34 +906,6 @@ setInterval(async()=>{
  list.innerHTML='<h3 style="margin:16px 0 6px">My Team Members ('+data.length+')</h3><p style="margin:0 0 10px">✅ VIP Active: <b>'+vip+'</b> &nbsp; ⏳ Registered: <b>'+(data.length-vip)+'</b></p>'+(data.length?data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#0b1e3f;color:#fff;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+(m.full_name||'Member')+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.joined_at)+'</small></span>'+(m.is_vip?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">✅ VIP Active</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">⏳ Registered</span>')+'</div>').join(''):'<p>No team members yet. Share your referral link to invite people.</p>');
 },900);
 
-// TAG Team page: referral box hidden until Team icon is clicked
-setInterval(()=>{
- const box=document.getElementById('tagReferralBox');
- if(!box||box.dataset.teamPage)return; box.dataset.teamPage='1';
- box.style.display='none';
- const show=()=>{box.style.display='block';box.scrollIntoView({behavior:'smooth'});};
- const hide=()=>{box.style.display='none';};
- document.querySelectorAll('aside a').forEach(a=>{
-  if(a.getAttribute('href')==='#tagReferralBox')a.addEventListener('click',e=>{e.preventDefault();show();});
-  else a.addEventListener('click',hide);
- });
-},900);
-
-// TAG Team fix: delegation so Team tap always shows referral box
-if(!window.TAG_TEAM_FIX){window.TAG_TEAM_FIX=1;
- document.addEventListener('click',e=>{
-  const a=e.target.closest('a'); if(!a)return;
-  const box=document.getElementById('tagReferralBox'); if(!box)return;
-  if(a.getAttribute('href')==='#tagReferralBox'||a.textContent.trim().includes('Team')){
-   e.preventDefault();
-   box.style.setProperty('display','block','important');
-   setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),50);
-  }else if(a.closest('aside')){
-   box.style.setProperty('display','none','important');
-  }
- },true);
-}
-
 // TAG site images
 async function tagSiteImages(){
  const {data}=await supabase.from('site_images')
@@ -1754,95 +1726,29 @@ setInterval(async()=>{
 })();
 
 
-// TAG: tap Team card -> show member names
-document.addEventListener('click',e=>{
- const card=e.target.closest('.stat-card');
- if(!card||!card.querySelector('#tagTeamCount'))return;
- const box=document.getElementById('tagReferralBox');
- if(box){box.style.display='block';box.scrollIntoView({behavior:'smooth'});}
-});
 
-// TAG fix: Current Level scroll + Team count and member names
-document.addEventListener('click',e=>{
- if(e.target.closest('#tagUpgradeCard')){
-  const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Upgrade Level');
-  const t=h?h.parentElement:document.body;
-  t.style.display='block';
-  setTimeout(()=>{(h||t).scrollIntoView({behavior:'smooth',block:'start'});},300);
- }
- if(e.target.closest('.stat-card')&&e.target.closest('.stat-card').querySelector('#tagTeamCount')){
-  const p=document.getElementById('tagTeamNames');
-  if(p){p.style.display='block';setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'start'}),300);}
- }
-});
-setInterval(async()=>{
- const c=document.getElementById('tagTeamCount');
- if(!c||c.dataset.loaded)return; c.dataset.loaded='1';
- const {data,error}=await supabase.rpc('my_team');
- if(error||!data){c.dataset.loaded='';return;}
- c.textContent=data.length;
- let p=document.getElementById('tagTeamNames');
- if(!p){p=document.createElement('div');p.id='tagTeamNames';p.style.cssText='display:none;background:#fff;border-radius:16px;padding:16px;margin:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)';
-  c.closest('.stat-card').parentElement.after(p);}
- p.innerHTML='<h3>My Team Members ('+data.length+')</h3>'+(data.length?data.map(m=>'<p><b>'+(m.full_name||'Member')+'</b>'+(m.is_vip?' ✅ VIP Active':' ⏳ Registered')+'</p>').join(''):'<p>No team members yet.</p>');
-},1000);
-
-// TAG final: styled team card, no referral, smooth scroll both cards
-document.addEventListener('click',async e=>{
- const up=e.target.closest('#tagUpgradeCard');
- const team=e.target.closest('.stat-card')?.querySelector('#tagTeamCount');
- return;
- e.stopPropagation();e.stopImmediatePropagation();
- if(up){
-  const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Upgrade Level');
-  if(h){let t=h;while(t.parentElement&&t.parentElement!==document.body)t=t.parentElement;
-   t.style.display='block';h.parentElement.style.display='block';
-   setTimeout(()=>window.scrollTo({top:h.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'}),400);}
- }
- if(team){
-  const r=document.getElementById('tagReferralBox');if(r)r.style.display='none';
-  const {data}=await supabase.rpc('my_team');if(!data)return;
-  document.getElementById('tagTeamCount').textContent=data.length;
-  let p=document.getElementById('tagTeamNames');
-  if(!p){p=document.createElement('div');p.id='tagTeamNames';
-   document.getElementById('tagTeamCount').closest('.stat-card').parentElement.after(p);}
+// TAG clean: Current Level + Team (all platform members) via sheet.js
+(function(){
+ function esc(x){return String(x||'Member').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+ async function loadMembers(){
+  const box=document.getElementById('tagAllMembers');if(!box)return;
+  const {data,error}=await supabase.from('profiles').select('full_name,created_at,current_level').order('created_at',{ascending:true});
+  if(error){box.innerHTML='<h2>Team Members</h2><p>'+esc(error.message)+'</p>';return;}
+  const c=document.getElementById('tagTeamCount');if(c)c.textContent=data.length;
+  const vip=data.filter(m=>m.current_level).length;
   const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
-  p.style.cssText='display:block;background:#fff;border-radius:20px;padding:18px;margin:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)';
-  p.innerHTML='<h3 style="margin:0 0 6px">My Team Members ('+data.length+')</h3><p style="margin:0 0 10px">✅ VIP Active: <b>'+data.filter(m=>m.is_vip).length+'</b> &nbsp; ⏳ Registered: <b>'+data.filter(m=>!m.is_vip).length+'</b></p>'+data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#0b1e3f;color:#fff;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+(m.full_name||'Member')+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.joined_at)+'</small></span>'+(m.is_vip?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">✅ VIP Active</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">⏳ Registered</span>')+'</div>').join('');
-  setTimeout(()=>window.scrollTo({top:p.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'}),300);
+  box.innerHTML='<h2>Team Members</h2><p style="margin:0 0 12px">Total Joined: <b>'+data.length+'</b> &nbsp; ✅ VIP Active: <b>'+vip+'</b> &nbsp; ⏳ Registered: <b>'+(data.length-vip)+'</b></p>'+data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#12244a;color:#fff;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+esc((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+esc(m.full_name)+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.created_at)+'</small></span>'+(m.current_level?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">✅ VIP '+m.current_level+'</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">⏳ Registered</span>')+'</div>').join('');
  }
-},true);
-
-// TAG top sheet: slides down from top, covers half screen
-function tagSheet(title){
- document.getElementById('tagSheet')?.remove();
- const o=document.createElement('div');o.id='tagSheet';
- o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end';
- o.innerHTML='<div style="background:#0a1730;color:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px 18px 30px;animation:tagDown .35s ease"><style>@keyframes tagDown{from{transform:translateY(100%)}to{transform:translateY(0)}}</style><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">'+title+'</h2><button id="tagSheetClose" style="width:42px;height:42px;border:0;border-radius:50%;background:#1c2b47;color:#fff;font-size:20px">✕</button></div><div id="tagSheetBody" style="margin-top:16px"></div></div>';
- ['tagReferralBox','tagTeamNames'].forEach(id=>{const x=document.getElementById(id);if(x)x.style.display='none';});document.body.append(o);
- const close=()=>{const b=document.getElementById('tagSheetBody');const moved=b?.firstElementChild;
-  if(moved?.dataset.tagHome){document.getElementById(moved.dataset.tagHome)?.append(moved);}o.remove();};
- o.onclick=e=>{if(e.target===o)close();};
- o.querySelector('#tagSheetClose').onclick=close;
- return o.querySelector('#tagSheetBody');
-}
-document.addEventListener('pointerdown',async e=>{
- const up=e.target.closest('#tagUpgradeCard');
- const team=e.target.closest('.stat-card')?.querySelector('#tagTeamCount');
- if(!up&&!team)return;
- e.stopPropagation();e.stopImmediatePropagation();
- if(up){
-  const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Upgrade Level');
-  const body=tagSheet('Current Level');
-  if(h){const box=h.parentElement;if(!box.parentElement.id)box.parentElement.id='tagUpgradeHome';
-   box.dataset.tagHome=box.parentElement.id;box.style.display='block';body.append(box);}
- }
- if(team){
-  const body=tagSheet('Team Members');
-  body.innerHTML='<p>Loading...</p>';
-  const {data}=await supabase.rpc('my_team');if(!data){body.innerHTML='<p>Could not load members.</p>';return;}
-  document.getElementById('tagTeamCount').textContent=data.length;
-  const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
-  body.innerHTML='<p style="margin:0 0 12px">Total Joined: <b>'+data.length+'</b> &nbsp; ✅ VIP Active: <b>'+data.filter(m=>m.is_vip).length+'</b> &nbsp; ⏳ Registered: <b>'+data.filter(m=>!m.is_vip).length+'</b></p>'+(data.length?data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#12244a;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+(m.full_name||'Member')+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.joined_at)+'</small></span>'+(m.is_vip?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700">✅ VIP Active</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700">⏳ Registered</span>')+'</div>').join(''):'<p>No team members yet.</p>');
- }
-},true);
+ setInterval(()=>{
+  if(document.body.dataset.page!=='member')return;
+  if(!document.getElementById('tagAllMembers')){
+   const main=document.querySelector('.dash-main,main');if(!main)return;
+   const box=document.createElement('div');box.id='tagAllMembers';box.className='panel';
+   box.innerHTML='<h2>Team Members</h2><p>Loading...</p>';main.appendChild(box);loadMembers();
+  }
+ },800);
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#tagUpgradeCard')){window.tagOpenSheet&&tagOpenSheet('level');}
+  else if(e.target.closest('.stat-card')?.querySelector('#tagTeamCount')){loadMembers();window.tagOpenSheet&&tagOpenSheet('members');}
+ });
+})();
