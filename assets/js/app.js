@@ -1786,3 +1786,29 @@ setInterval(async()=>{
   c.closest('.stat-card').parentElement.after(p);}
  p.innerHTML='<h3>My Team Members ('+data.length+')</h3>'+(data.length?data.map(m=>'<p><b>'+(m.full_name||'Member')+'</b>'+(m.is_vip?' ✅ VIP Active':' ⏳ Registered')+'</p>').join(''):'<p>No team members yet.</p>');
 },1000);
+
+// TAG final: styled team card, no referral, smooth scroll both cards
+document.addEventListener('click',async e=>{
+ const up=e.target.closest('#tagUpgradeCard');
+ const team=e.target.closest('.stat-card')?.querySelector('#tagTeamCount');
+ if(!up&&!team)return;
+ e.stopPropagation();e.stopImmediatePropagation();
+ if(up){
+  const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Upgrade Level');
+  if(h){let t=h;while(t.parentElement&&t.parentElement!==document.body)t=t.parentElement;
+   t.style.display='block';h.parentElement.style.display='block';
+   setTimeout(()=>window.scrollTo({top:h.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'}),400);}
+ }
+ if(team){
+  const r=document.getElementById('tagReferralBox');if(r)r.style.display='none';
+  const {data}=await supabase.rpc('my_team');if(!data)return;
+  document.getElementById('tagTeamCount').textContent=data.length;
+  let p=document.getElementById('tagTeamNames');
+  if(!p){p=document.createElement('div');p.id='tagTeamNames';
+   document.getElementById('tagTeamCount').closest('.stat-card').parentElement.after(p);}
+  const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+  p.style.cssText='display:block;background:#fff;border-radius:20px;padding:18px;margin:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)';
+  p.innerHTML='<h3 style="margin:0 0 6px">My Team Members ('+data.length+')</h3><p style="margin:0 0 10px">✅ VIP Active: <b>'+data.filter(m=>m.is_vip).length+'</b> &nbsp; ⏳ Registered: <b>'+data.filter(m=>!m.is_vip).length+'</b></p>'+data.map(m=>'<div style="display:flex;align-items:center;gap:12px;background:#0b1e3f;color:#fff;padding:14px;border-radius:16px;margin:8px 0"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#2b6cb0;display:grid;place-items:center;font-size:22px;font-weight:800">'+((m.full_name||'M').trim().charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+(m.full_name||'Member')+'</b><br><small style="color:#a9bcd9">Joined: '+fmt(m.joined_at)+'</small></span>'+(m.is_vip?'<span style="background:#14532d;color:#4ade80;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">✅ VIP Active</span>':'<span style="background:#4a2f0b;color:#fbbf24;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">⏳ Registered</span>')+'</div>').join('');
+  setTimeout(()=>window.scrollTo({top:p.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'}),300);
+ }
+},true);
